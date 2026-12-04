@@ -244,7 +244,7 @@ select option { background: #1a1d23; }
     <div class="stat">Отключено: <span id="disabledCount" style="color:#e74c3c">0</span></div>
     <div class="sync-status" id="syncStatus">🔄 Синхронизация...</div>
     <div class="admin-indicator logged-out" id="adminIndicator" onclick="handleAdminClick()" title="Нажмите для входа/выхода">
-      <span class="admin-icon" id="adminIcon"></span>
+      <span class="admin-icon" id="adminIcon">🔒</span>
       <span id="adminLabel">Войти</span>
     </div>
     <button class="btn-export" id="btnExport" onclick="exportToExcel()">📊 Экспорт в Excel</button>
@@ -268,7 +268,7 @@ select option { background: #1a1d23; }
   <div class="panel">
     <div class="controls">
       <div class="search-container">
-        <input type="text" id="search" placeholder="🔍 Поиск по названию...">
+        <input type="text" id="search" placeholder="🔍 Поиск по названию, адресу, паспорту или инв. номеру...">
         <button class="search-clear-btn" id="searchClearBtn" onclick="clearSearch()" title="Очистить поиск">✕</button>
       </div>
       <div class="controls-row">
@@ -290,9 +290,9 @@ select option { background: #1a1d23; }
         <option value="eq-poles">🏗️ По кол-ву колонок (↓)</option>
         <option value="eq-detectors">⚙️ По кол-ву детекторов (↓)</option>
         <option value="eq-controllers">⚙️ По кол-ву контроллеров (↓)</option>
-        <option value="eq-commissioning"> По дате ввода (новые)</option>
-        <option value="eq-commissioning-old"> По дате ввода (старые)</option>
-        <option value="eq-reconstruction"> По дате реконструкции (новые)</option>
+        <option value="eq-commissioning">📅 По дате ввода (новые)</option>
+        <option value="eq-commissioning-old">📅 По дате ввода (старые)</option>
+        <option value="eq-reconstruction">🔨 По дате реконструкции (новые)</option>
         <option value="eq-total">⚙️ По общему кол-ву оборудования (↓)</option>
       </select>
     </div>
@@ -705,10 +705,10 @@ function getEquipCountBadgesForItem(o) {
   const badges = [];
   const eq = o.equipment || {};
   if (equipmentFilters.hasTvp) { const tvpTotal = (eq.tvp || []).reduce((s, item) => s + (item.count || 0), 0); if (tvpTotal > 0) badges.push(`<span class="equip-count-badge">🚶 ТВП: ${tvpTotal}</span>`); }
-  if (equipmentFilters.hasDetectors) { const detTotal = (eq.detectors || []).reduce((s, item) => s + (item.count || 0), 0); if (detTotal > 0) badges.push(`<span class="equip-count-badge"> Дет.: ${detTotal}</span>`); }
+  if (equipmentFilters.hasDetectors) { const detTotal = (eq.detectors || []).reduce((s, item) => s + (item.count || 0), 0); if (detTotal > 0) badges.push(`<span class="equip-count-badge">🔍 Дет.: ${detTotal}</span>`); }
   if (equipmentFilters.hasSoundSignals && (eq.soundSignals || 0) > 0) { badges.push(`<span class="equip-count-badge">🔊 Звук: ${eq.soundSignals}</span>`); }
   if (equipmentFilters.hasOldiSvet && (eq.oldiSvetPoles || 0) > 0) { badges.push(`<span class="equip-count-badge">💡 Олди: ${eq.oldiSvetPoles}</span>`); }
-  if (equipmentFilters.hasPoles) { const polesTotal = (eq.poles || []).reduce((s, item) => s + (item.count || 0), 0); if (polesTotal > 0) badges.push(`<span class="equip-count-badge">️ Кол.: ${polesTotal}</span>`); }
+  if (equipmentFilters.hasPoles) { const polesTotal = (eq.poles || []).reduce((s, item) => s + (item.count || 0), 0); if (polesTotal > 0) badges.push(`<span class="equip-count-badge">🏗️ Кол.: ${polesTotal}</span>`); }
   if (equipmentFilters.hasArrows) { const arrowsTotal = (eq.additionalSections || []).filter(s => s.type && s.type.includes('Стрелки')).reduce((s, item) => s + (item.count || 0), 0); if (arrowsTotal > 0) badges.push(`<span class="equip-count-badge">➕ Стр.: ${arrowsTotal}</span>`); }
   if (equipmentFilters.hasInfoSections) { const infoTotal = (eq.additionalSections || []).filter(s => s.type && s.type.includes('ИС')).reduce((s, item) => s + (item.count || 0), 0); if (infoTotal > 0) badges.push(`<span class="equip-count-badge">📋 Инф.: ${infoTotal}</span>`); }
   return badges.join('');
@@ -722,7 +722,7 @@ function renderFilterPanel() {
   const roundTheClockCount = baseObjects.filter(o => hasRoundTheClockMode(o)).length;
   const program2Count = baseObjects.filter(o => hasProgram2Mode(o)).length;
   let html = '';
-  html += `<div class="filter-section"><div class="filter-section-title">️ Тип контроллера</div><div class="filter-checkbox-list">${controllerCounts.map(c => `<div class="filter-checkbox-item"><input type="checkbox" id="ctrl-${c.type}" ${equipmentFilters.controllers.includes(c.type)?'checked':''} onchange="toggleControllerFilter('${c.type}')"><label for="ctrl-${c.type}">${c.type}</label><span class="count-badge">${c.count}</span></div>`).join('')}</div></div>`;
+  html += `<div class="filter-section"><div class="filter-section-title">🎛️ Тип контроллера</div><div class="filter-checkbox-list">${controllerCounts.map(c => `<div class="filter-checkbox-item"><input type="checkbox" id="ctrl-${c.type}" ${equipmentFilters.controllers.includes(c.type)?'checked':''} onchange="toggleControllerFilter('${c.type}')"><label for="ctrl-${c.type}">${c.type}</label><span class="count-badge">${c.count}</span></div>`).join('')}</div></div>`;
   html += `<div class="filter-section"><div class="filter-section-title">📡 Тип АСУД</div><div class="filter-checkbox-list">${asudCounts.map(a => `<div class="filter-checkbox-item"><input type="checkbox" id="asud-${a.type}" ${equipmentFilters.asud.includes(a.type)?'checked':''} onchange="toggleAsudFilter('${a.type}')"><label for="asud-${a.type}">${a.type}</label><span class="count-badge">${a.count}</span></div>`).join('')}</div></div>`;
   if (isAdmin()) {
     html += `<div class="filter-section"><div class="filter-section-title">🚦 Фаза светофора (статус)</div><div class="filter-checkbox-list">
@@ -867,11 +867,25 @@ function sortObjects(arr, by) {
   };
   return copy.sort(cmp);
 }
+// ✅ Функция нормализации строки для поиска
+function normalizeSearch(str) {
+  if (!str) return '';
+  return str.toString().toLowerCase().replace(/[\s\-_.]/g, '');
+}
 function getFilteredObjects() {
   const filter = searchEl.value.toLowerCase().trim();
   const district = districtFilterEl.value;
   const sortBy = sortByEl.value;
-  let filtered = objects.filter(o => (o.name.toLowerCase().includes(filter) || (o.address||'').toLowerCase().includes(filter)) && (district === '' || o.district === district) && matchesEquipmentFilters(o));
+  const normalizedFilter = normalizeSearch(filter);
+  let filtered = objects.filter(o => {
+    const matchName = normalizeSearch(o.name).includes(normalizedFilter);
+    const matchAddress = normalizeSearch(o.address || '').includes(normalizedFilter);
+    const matchPassport = normalizeSearch(o.passportNumber || '').includes(normalizedFilter);
+    const matchInventory = normalizeSearch(o.inventoryNumber || '').includes(normalizedFilter);
+    return (matchName || matchAddress || matchPassport || matchInventory) &&
+      (district === '' || o.district === district) &&
+      matchesEquipmentFilters(o);
+  });
   filtered = sortObjects(filtered, sortBy);
   return filtered;
 }
@@ -902,10 +916,10 @@ function renderList() {
 }
 function formatDate(dateStr) { if (!dateStr || dateStr === '—') return '—'; const parts = dateStr.split('-'); if (parts.length === 3) { return `${parts[2]}.${parts[1]}.${parts[0]}`; } return dateStr; }
 
-// ✅ НОВАЯ ФУНКЦИЯ: отображение циклов в столбик с подсветкой активного (или прочерк для "По вызову")
+// ✅ Отображение циклов в столбик с подсветкой активного (или прочерк для "По вызову")
 function renderCyclesDisplay(o) {
   const currentMode = getCurrentMode(o);
-  if (currentMode === 'on-demand') return '—';
+  if (currentMode === 'on-demand' || currentMode === 'off') return '—';
   if (!o.modeSchedule || !Array.isArray(o.modeSchedule) || o.modeSchedule.length === 0) return `${o.cycle || 0} сек`;
   const programCycles = {};
   o.modeSchedule.forEach(item => {
@@ -939,11 +953,16 @@ function renderCyclesDisplay(o) {
   return `<div style="display: flex; flex-direction: column; gap: 2px;">${parts.join('')}</div>`;
 }
 
-// ✅ НОВАЯ ФУНКЦИЯ: редактирование циклов только для используемых программ
+// ✅ Редактирование циклов только для используемых программ
 function startEditCycles(id) {
   adminAction('Редактирование длительности циклов', async () => {
     const o = objects.find(x => x.id === id);
     if (!o) return;
+    const currentMode = getCurrentMode(o);
+    if (currentMode === 'on-demand') {
+      alert('⚠️ Сейчас активен режим "По вызову". Длительность цикла не применяется.\n\nПереключите режим работы в редакторе режимов, чтобы задать цикл.');
+      return;
+    }
     const usedPrograms = new Set();
     if (o.modeSchedule && Array.isArray(o.modeSchedule)) {
       o.modeSchedule.forEach(item => { if (['program1', 'program2', 'program3'].includes(item.mode)) usedPrograms.add(item.mode); });
@@ -1164,9 +1183,9 @@ function renderPdfSection(pdfFiles, objId, type) {
   const pdfsHtml = (pdfFiles && pdfFiles.length > 0) ? pdfFiles.map((pdf, pdfIdx) => {
     const uploadDate = new Date(pdf.uploadedAt);
     const formattedDate = `${String(uploadDate.getDate()).padStart(2,'0')}.${String(uploadDate.getMonth()+1).padStart(2,'0')}.${uploadDate.getFullYear()}`;
-    return `<div class="pdf-item"><div class="pdf-icon">📄</div><div class="pdf-info"><div class="pdf-name">${pdf.name}</div><div class="pdf-meta">${formatFileSize(pdf.size)} · ${formattedDate}</div></div><div class="pdf-actions"><button class="pdf-btn" onclick="viewPdf('${objId}','${type}',${pdfIdx})" title="Открыть">️👁️</button><button class="pdf-btn" onclick="downloadPdf('${objId}','${type}',${pdfIdx})" title="Скачать">️⬇️</button>${isAdmin() ? `<button class="pdf-btn danger" onclick="deletePdfByType('${objId}','${type}',${pdfIdx})" title="Удалить">🗑️</button>` : ''}</div></div>`;
+    return `<div class="pdf-item"><div class="pdf-icon">📄</div><div class="pdf-info"><div class="pdf-name">${pdf.name}</div><div class="pdf-meta">${formatFileSize(pdf.size)} · ${formattedDate}</div></div><div class="pdf-actions"><button class="pdf-btn" onclick="viewPdf('${objId}','${type}',${pdfIdx})" title="Открыть">👁️</button><button class="pdf-btn" onclick="downloadPdf('${objId}','${type}',${pdfIdx})" title="Скачать">⬇️</button>${isAdmin() ? `<button class="pdf-btn danger" onclick="deletePdfByType('${objId}','${type}',${pdfIdx})" title="Удалить">🗑️</button>` : ''}</div></div>`;
   }).join('') : '<div style="color:#a0a4ab;font-size:14px;text-align:center;padding:14px;">PDF файлы не загружены</div>';
-  const uploadBtn = isAdmin() ? `<div class="upload-pdf-btn" onclick="document.getElementById('upload-${objId}-${type}').click()"><input type="file" id="upload-${objId}-${type}" accept=".pdf,application/pdf" onchange="handlePdfUploadByType('${objId}','${type}', event)"> Загрузить PDF (до 50 МБ)</div>` : '';
+  const uploadBtn = isAdmin() ? `<div class="upload-pdf-btn" onclick="document.getElementById('upload-${objId}-${type}').click()"><input type="file" id="upload-${objId}-${type}" accept=".pdf,application/pdf" onchange="handlePdfUploadByType('${objId}','${type}', event)">📎 Загрузить PDF (до 50 МБ)</div>` : '';
   return `<div class="pdf-list">${pdfsHtml}</div>${uploadBtn}`;
 }
 function renderEquipmentView(equip) {
@@ -1246,7 +1265,7 @@ async function saveEquipment(id) { if (!requireAdmin('Сохранение об�
 async function startEditName(id) { adminAction('Редактирование названия', async () => { const o = objects.find(x => x.id === id); if (!o) return; const currentName = o.name || ''; const newName = prompt('Введите новое название объекта:', currentName); if (newName === null) return; const trimmedName = newName.trim(); if (trimmedName === '') { alert('⚠️ Название не может быть пустым'); return; } if (trimmedName === currentName) return; o.name = trimmedName; await database.ref(`objects/${id}/name`).set(o.name); showDetail(id); renderList(); updateMapMarkers(); }); }
 async function toggleStatus(id) { adminAction('Изменение статуса', async () => { const o = objects.find(x => x.id === id); if (!o) return; const phaseOrder = ['green', 'yellow', 'red']; const currentPhaseIdx = phaseOrder.indexOf(o.phase === 'off' ? 'red' : o.phase); const newPhase = phaseOrder[(currentPhaseIdx + 1) % phaseOrder.length]; const newStatus = getStatusByPhase(newPhase); const newStatusConfig = STATUS_CONFIG[newStatus]; if (!confirm(`Перевести объект "${o.name}" в статус "${newStatusConfig.label}"?`)) return; o.status = newStatus; o.phase = newPhase; await database.ref(`objects/${id}`).update({ status: o.status, phase: o.phase }); showDetail(id); renderList(); updateStats(); renderFilterPanel(); alert(`✅ Статус объекта изменён на "${newStatusConfig.label}"`); }); }
 
-// ✅ ОБНОВЛЕННАЯ ФУНКЦИЯ showDetail: кнопка "На карте" рядом с названием
+// ✅ showDetail: кнопка "На карте" рядом с названием, 3 колонки в расписании
 function showDetail(id) {
   const o = objects.find(x => x.id === id);
   if (!o) return;
@@ -1305,9 +1324,9 @@ function showDetail(id) {
       const rightModes = o.modeSchedule.filter(item => item.dayType === 'tue-sun' || item.dayType === 'weekends' || item.dayType === 'sunday' || item.dayType === 'all' || !item.dayType);
       let leftTitle = '📅 Пн-Пт';
       let rightTitle = '🌴 Сб-Вс';
-      if (dayTypes.includes('monday') && !dayTypes.includes('weekdays') && !dayTypes.includes('weekdays-sat')) { leftTitle = ' Пн'; }
-      else if (dayTypes.includes('weekdays-sat') && !dayTypes.includes('weekdays')) { leftTitle = ' Пн-Сб'; }
-      if (dayTypes.includes('tue-sun') && !dayTypes.includes('weekends')) { rightTitle = ' Вт-Вс'; }
+      if (dayTypes.includes('monday') && !dayTypes.includes('weekdays') && !dayTypes.includes('weekdays-sat')) { leftTitle = '📅 Пн'; }
+      else if (dayTypes.includes('weekdays-sat') && !dayTypes.includes('weekdays')) { leftTitle = '📅 Пн-Сб'; }
+      if (dayTypes.includes('tue-sun') && !dayTypes.includes('weekends')) { rightTitle = '🌴 Вт-Вс'; }
       else if (dayTypes.includes('sunday') && !dayTypes.includes('weekends')) { rightTitle = '🌴 Вс'; }
       const leftHtml = leftModes.map(createModeRow).join('');
       const rightHtml = rightModes.map(createModeRow).join('');
@@ -1327,7 +1346,6 @@ function showDetail(id) {
   } else {
     scheduleHtml = '<div style="color:#a0a4ab;font-size:15px;padding:10px;">Расписание не задано</div>';
   }
-  // ✅ Кнопка "На карте" рядом с названием (только если есть координаты)
   const mapButtonHtml = o.coords ? `<button class="btn-map-sm" onclick="navigateToObjectOnMap('${o.id}')" title="Показать объект на карте">📍 На карте</button>` : '';
   detailEl.innerHTML = `
     <h2>
@@ -1349,7 +1367,7 @@ function showDetail(id) {
       <div class="info-card"><div class="label">Координаты</div><div class="value editable-value" onclick="startEditCoords('${o.id}')" title="Нажмите, чтобы изменить координаты" style="font-size:14px;"><span>${coordsVal}</span>${editIcon}</div></div>
     </div>
     <div class="mode-section">
-      <h3>️ Режим работы</h3>
+      <h3>⚙️ Режим работы</h3>
       <div style="margin-top:12px;">
         <div style="font-size:14px;color:#c0c4cb;margin-bottom:10px;">📅 Расписание режимов:</div>
         ${scheduleHtml}
@@ -1375,7 +1393,7 @@ function showDetail(id) {
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
       <button class="btn" onclick="simulateSwitch('${o.id}')">⚡ Переключить фазу</button>
-      ${isAdmin() ? `<button class="btn btn-danger" onclick="deleteObject('${o.id}')">️🗑️ Удалить объект</button>` : ''}
+      ${isAdmin() ? `<button class="btn btn-danger" onclick="deleteObject('${o.id}')">🗑️ Удалить объект</button>` : ''}
     </div>
   `;
 }
@@ -1417,9 +1435,9 @@ function renderEditModeSchedule(id) {
         💡 <b>Циклы для программ</b> задаются в карточке объекта — нажмите на поле <b>«Длительность цикла»</b> выше, чтобы установить отдельные значения для Программ 1, 2 и 3.
       </div>
       ${emptyMessage}
-      ${filteredSchedule.length > 0 ? `<div style="margin-bottom:8px;"><div style="display:grid;grid-template-columns:1fr 110px 110px 32px;gap:8px;font-size:12px;color:#f1c40f;font-weight:bold;margin-bottom:6px;padding:0 12px;"><span>Режим</span><span>Начало</span><span>Конец</span><span></span></div>${scheduleRowsHtml}</div><button class="btn btn-sm" onclick="addModeScheduleItem()" style="margin-top:8px;">➕ Добавить период</button>` : `<button class="btn btn-sm" onclick="addModeScheduleItem()" style="margin-top:8px;"> Добавить период для ${DAY_TYPES[currentDayType]}</button>`}
+      ${filteredSchedule.length > 0 ? `<div style="margin-bottom:8px;"><div style="display:grid;grid-template-columns:1fr 110px 110px 32px;gap:8px;font-size:12px;color:#f1c40f;font-weight:bold;margin-bottom:6px;padding:0 12px;"><span>Режим</span><span>Начало</span><span>Конец</span><span></span></div>${scheduleRowsHtml}</div><button class="btn btn-sm" onclick="addModeScheduleItem()" style="margin-top:8px;">➕ Добавить период</button>` : `<button class="btn btn-sm" onclick="addModeScheduleItem()" style="margin-top:8px;">➕ Добавить период для ${DAY_TYPES[currentDayType]}</button>`}
       <div style="margin-top:16px;padding-top:16px;border-top:2px solid rgba(255,255,255,0.1);">
-        <div style="font-size:14px;color:#c0c4cb;margin-bottom:8px;"> Описание режимов:</div>
+        <div style="font-size:14px;color:#c0c4cb;margin-bottom:8px;">📋 Описание режимов:</div>
         <div style="font-size:14px;line-height:1.6;">
           ${Object.entries(MODE_DESCRIPTIONS).map(([key, desc]) => `<div style="margin-bottom:6px;"><span class="current-mode-badge mode-${key}" style="font-size:11px;">${MODE_NAMES[key]}</span><span style="color:#c0c4cb;margin-left:8px;">${desc}</span></div>`).join('')}
         </div>
@@ -1452,7 +1470,7 @@ async function saveModeSchedule(id) {
 function cancelEdit(id) { editingPhaseDiagram = false; tempPhaseDiagram = null; tempExecutiveSurvey = null; tempModeSchedule = null; tempEquipment = null; currentDayType = 'all'; showDetail(id); }
 function simulateSwitch(id) { adminAction('Переключение фазы', () => { const o = objects.find(x => x.id === id); if (!o) return; const currentPhase = (o.phase === 'off') ? 'red' : o.phase; const phaseOrder = ['green', 'yellow', 'red']; const currentPhaseIdx = phaseOrder.indexOf(currentPhase); const newPhase = phaseOrder[(currentPhaseIdx + 1) % phaseOrder.length]; const newStatus = getStatusByPhase(newPhase); o.phase = newPhase; o.status = newStatus; database.ref(`objects/${id}`).update({ phase: o.phase, status: o.status }); renderList(); showDetail(id); updateStats(); renderFilterPanel(); }); }
 async function deleteAllPdfsForObject(objId) { const o = objects.find(x => x.id === objId); if (!o) return; const types = ['phaseDiagram', 'executiveSurvey', 'signalDiagram']; for (const type of types) { if (o[type] && o[type].pdfFiles) { for (const pdf of o[type].pdfFiles) { if (pdf.url) { try { await storage.refFromURL(pdf.url).delete(); } catch(e) {} } } } } }
-async function deleteObject(id) { adminAction('Удаление объекта', async () => { if (!confirm('⚠️ Удалить объект и все его PDF файлы из облака?\n\nЭто действие нельзя отменить!')) return; const o = objects.find(x => x.id === id); if (o) { await deleteAllPdfsForObject(id); await database.ref(`objects/${id}`).remove(); } currentId = null; detailEl.innerHTML = '<div class="empty"> Введите название объекта в поиск, чтобы найти его</div>'; updateDistrictOptions(); updateStats(); renderList(); renderFilterPanel(); alert('✅ Объект успешно удалён'); }); }
+async function deleteObject(id) { adminAction('Удаление объекта', async () => { if (!confirm('⚠️ Удалить объект и все его PDF файлы из облака?\n\nЭто действие нельзя отменить!')) return; const o = objects.find(x => x.id === id); if (o) { await deleteAllPdfsForObject(id); await database.ref(`objects/${id}`).remove(); } currentId = null; detailEl.innerHTML = '<div class="empty">🔍 Введите название объекта в поиск, чтобы найти его</div>'; updateDistrictOptions(); updateStats(); renderList(); renderFilterPanel(); alert('✅ Объект успешно удалён'); }); }
 function handleAddObject() { adminAction('Добавление нового объекта', () => { openModal(); }); }
 async function addObject(e) {
   e.preventDefault();
