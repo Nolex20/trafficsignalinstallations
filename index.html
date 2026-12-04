@@ -40,11 +40,44 @@ header h1 { font-size: 26px; color: #f1c40f; text-shadow: 0 2px 4px rgba(0,0,0,0
 .panel, .modal { background: rgba(30, 34, 45, 0.65); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); }
 .controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
 .controls-row { display: flex; gap: 10px; align-items: center; }
-.search-container { position: relative; display: flex; align-items: center; }
-.search-container input { width: 100%; padding-right: 40px; }
-.search-clear-btn { position: absolute; right: 10px; width: 24px; height: 24px; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 50%; color: #a0a4ab; font-size: 14px; cursor: pointer; display: none; align-items: center; justify-content: center; transition: all 0.2s; line-height: 1; padding: 0; }
-.search-clear-btn:hover { background: rgba(231, 76, 60, 0.3); color: #fff; border-color: rgba(231, 76, 60, 0.5); }
-.search-clear-btn.visible { display: flex; }
+/* ✅ Два поля поиска рядом */
+.search-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+.search-container input {
+  width: 100%;
+  padding-right: 40px;
+}
+.search-clear-btn {
+  position: absolute;
+  right: 10px;
+  width: 24px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  color: #a0a4ab;
+  font-size: 14px;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  line-height: 1;
+  padding: 0;
+}
+.search-clear-btn:hover {
+  background: rgba(231, 76, 60, 0.3);
+  color: #fff;
+  border-color: rgba(231, 76, 60, 0.5);
+}
+.search-clear-btn.visible {
+  display: flex;
+}
 input, select { background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.1); color: #fff; padding: 12px 14px; border-radius: 8px; font-size: 15px; flex: 1; min-width: 0; font-family: 'Inter', sans-serif; }
 input:focus, select:focus { outline: none; border-color: #f1c40f; background: rgba(0, 0, 0, 0.3); }
 select { cursor: pointer; }
@@ -267,9 +300,16 @@ select option { background: #1a1d23; }
   </div>
   <div class="panel">
     <div class="controls">
-      <div class="search-container">
-        <input type="text" id="search" placeholder="🔍 Поиск по названию, адресу, паспорту или инв. номеру...">
-        <button class="search-clear-btn" id="searchClearBtn" onclick="clearSearch()" title="Очистить поиск">✕</button>
+      <!-- ✅ Два поля поиска рядом -->
+      <div class="controls-row" style="gap: 10px;">
+        <div class="search-container">
+          <input type="text" id="search" placeholder="🔍 Поиск по названию...">
+          <button class="search-clear-btn" id="searchClearBtn" onclick="clearSearch()" title="Очистить поиск">✕</button>
+        </div>
+        <div class="search-container">
+          <input type="text" id="passportSearch" placeholder="📄 Поиск по паспорту...">
+          <button class="search-clear-btn" id="passportClearBtn" onclick="clearPassportSearch()" title="Очистить поиск">✕</button>
+        </div>
       </div>
       <div class="controls-row">
         <div class="toggle-container" id="listToggle" onclick="toggleListVisibility()">
@@ -549,7 +589,9 @@ let tempPhaseDiagram = null, tempExecutiveSurvey = null, tempModeSchedule = null
 let currentDayType = 'all';
 let listVisible = false;
 const listEl = document.getElementById('list'), detailEl = document.getElementById('detail');
-const searchEl = document.getElementById('search'), districtFilterEl = document.getElementById('districtFilter');
+const searchEl = document.getElementById('search');
+const passportSearchEl = document.getElementById('passportSearch'); // ✅ Новое поле поиска по паспорту
+const districtFilterEl = document.getElementById('districtFilter');
 const sortByEl = document.getElementById('sortBy'), sortInfoEl = document.getElementById('sortInfo');
 let equipmentFilters = {
   controllers: [], asud: [],
@@ -872,19 +914,16 @@ function normalizeSearch(str) {
   if (!str) return '';
   return str.toString().toLowerCase().replace(/[\s\-_.]/g, '');
 }
+// ✅ ОБНОВЛЕННАЯ ФУНКЦИЯ: поиск по названию И по номеру паспорта
 function getFilteredObjects() {
-  const filter = searchEl.value.toLowerCase().trim();
+  const nameFilter = searchEl.value.toLowerCase().trim();
+  const passportFilter = passportSearchEl.value.toLowerCase().trim();
   const district = districtFilterEl.value;
   const sortBy = sortByEl.value;
-  const normalizedFilter = normalizeSearch(filter);
   let filtered = objects.filter(o => {
-    const matchName = normalizeSearch(o.name).includes(normalizedFilter);
-    const matchAddress = normalizeSearch(o.address || '').includes(normalizedFilter);
-    const matchPassport = normalizeSearch(o.passportNumber || '').includes(normalizedFilter);
-    const matchInventory = normalizeSearch(o.inventoryNumber || '').includes(normalizedFilter);
-    return (matchName || matchAddress || matchPassport || matchInventory) &&
-      (district === '' || o.district === district) &&
-      matchesEquipmentFilters(o);
+    const matchName = nameFilter === '' || o.name.toLowerCase().includes(nameFilter);
+    const matchPassport = passportFilter === '' || (o.passportNumber && o.passportNumber.toLowerCase().includes(passportFilter));
+    return matchName && matchPassport && (district === '' || o.district === district) && matchesEquipmentFilters(o);
   });
   filtered = sortObjects(filtered, sortBy);
   return filtered;
@@ -916,10 +955,10 @@ function renderList() {
 }
 function formatDate(dateStr) { if (!dateStr || dateStr === '—') return '—'; const parts = dateStr.split('-'); if (parts.length === 3) { return `${parts[2]}.${parts[1]}.${parts[0]}`; } return dateStr; }
 
-// ✅ Отображение циклов в столбик с подсветкой активного (или прочерк для "По вызову")
+// ✅ НОВАЯ ФУНКЦИЯ: отображение циклов в столбик с подсветкой активного (или прочерк для "По вызову")
 function renderCyclesDisplay(o) {
   const currentMode = getCurrentMode(o);
-  if (currentMode === 'on-demand' || currentMode === 'off') return '—';
+  if (currentMode === 'on-demand') return '—';
   if (!o.modeSchedule || !Array.isArray(o.modeSchedule) || o.modeSchedule.length === 0) return `${o.cycle || 0} сек`;
   const programCycles = {};
   o.modeSchedule.forEach(item => {
@@ -953,7 +992,7 @@ function renderCyclesDisplay(o) {
   return `<div style="display: flex; flex-direction: column; gap: 2px;">${parts.join('')}</div>`;
 }
 
-// ✅ Редактирование циклов только для используемых программ
+// ✅ НОВАЯ ФУНКЦИЯ: редактирование циклов только для используемых программ
 function startEditCycles(id) {
   adminAction('Редактирование длительности циклов', async () => {
     const o = objects.find(x => x.id === id);
@@ -1121,9 +1160,11 @@ async function exportToExcel() {
     const today = new Date().toISOString().slice(0, 10);
     const activeCount = countActiveFilters();
     const searchVal = searchEl.value.trim();
+    const passportVal = passportSearchEl.value.trim();
     const districtVal = districtFilterEl.value;
     let suffix = '';
-    if (searchVal) suffix += `_поиск-${searchVal.replace(/\s+/g, '_')}`;
+    if (searchVal) suffix += `_название-${searchVal.replace(/\s+/g, '_')}`;
+    if (passportVal) suffix += `_паспорт-${passportVal.replace(/\s+/g, '_')}`;
     if (districtVal) suffix += `_район-${districtVal.replace(/\s+/g, '_')}`;
     if (activeCount > 0) suffix += `_фильтры-${activeCount}`;
     const fileName = `Реестр_светофорных_объектов_${today}${suffix}.xlsx`;
@@ -1265,7 +1306,7 @@ async function saveEquipment(id) { if (!requireAdmin('Сохранение об�
 async function startEditName(id) { adminAction('Редактирование названия', async () => { const o = objects.find(x => x.id === id); if (!o) return; const currentName = o.name || ''; const newName = prompt('Введите новое название объекта:', currentName); if (newName === null) return; const trimmedName = newName.trim(); if (trimmedName === '') { alert('⚠️ Название не может быть пустым'); return; } if (trimmedName === currentName) return; o.name = trimmedName; await database.ref(`objects/${id}/name`).set(o.name); showDetail(id); renderList(); updateMapMarkers(); }); }
 async function toggleStatus(id) { adminAction('Изменение статуса', async () => { const o = objects.find(x => x.id === id); if (!o) return; const phaseOrder = ['green', 'yellow', 'red']; const currentPhaseIdx = phaseOrder.indexOf(o.phase === 'off' ? 'red' : o.phase); const newPhase = phaseOrder[(currentPhaseIdx + 1) % phaseOrder.length]; const newStatus = getStatusByPhase(newPhase); const newStatusConfig = STATUS_CONFIG[newStatus]; if (!confirm(`Перевести объект "${o.name}" в статус "${newStatusConfig.label}"?`)) return; o.status = newStatus; o.phase = newPhase; await database.ref(`objects/${id}`).update({ status: o.status, phase: o.phase }); showDetail(id); renderList(); updateStats(); renderFilterPanel(); alert(`✅ Статус объекта изменён на "${newStatusConfig.label}"`); }); }
 
-// ✅ showDetail: кнопка "На карте" рядом с названием, 3 колонки в расписании
+// ✅ ОБНОВЛЕННАЯ ФУНКЦИЯ showDetail: кнопка "На карте" рядом с названием, 3 колонки в расписании
 function showDetail(id) {
   const o = objects.find(x => x.id === id);
   if (!o) return;
@@ -1507,11 +1548,45 @@ function updateStats() {
   document.getElementById('devCount').textContent = baseObjects.filter(o => o.status === 'in_development').length;
   document.getElementById('disabledCount').textContent = baseObjects.filter(o => o.status === 'disabled').length;
 }
-function clearSearch() { searchEl.value = ''; const clearBtn = document.getElementById('searchClearBtn'); if (clearBtn) clearBtn.classList.remove('visible'); renderList(); searchEl.focus(); }
-searchEl.addEventListener('input', function() { const clearBtn = document.getElementById('searchClearBtn'); if (this.value.trim().length > 0) { openList(); if (clearBtn) clearBtn.classList.add('visible'); } else { if (clearBtn) clearBtn.classList.remove('visible'); } renderList(); });
+// ✅ ОБНОВЛЕННЫЕ ФУНКЦИИ ОЧИСТКИ ПОИСКА
+function clearSearch() {
+  searchEl.value = '';
+  const clearBtn = document.getElementById('searchClearBtn');
+  if (clearBtn) clearBtn.classList.remove('visible');
+  renderList();
+  searchEl.focus();
+}
+function clearPassportSearch() {
+  passportSearchEl.value = '';
+  const clearBtn = document.getElementById('passportClearBtn');
+  if (clearBtn) clearBtn.classList.remove('visible');
+  renderList();
+  passportSearchEl.focus();
+}
+// ✅ ОБНОВЛЕННЫЕ ОБРАБОТЧИКИ СОБЫТИЙ ДЛЯ ДВУХ ПОЛЕЙ ПОИСКА
+searchEl.addEventListener('input', function() {
+  const clearBtn = document.getElementById('searchClearBtn');
+  if (this.value.trim().length > 0) {
+    openList();
+    if (clearBtn) clearBtn.classList.add('visible');
+  } else {
+    if (clearBtn) clearBtn.classList.remove('visible');
+  }
+  renderList();
+});
+passportSearchEl.addEventListener('input', function() {
+  const clearBtn = document.getElementById('passportClearBtn');
+  if (this.value.trim().length > 0) {
+    openList();
+    if (clearBtn) clearBtn.classList.add('visible');
+  } else {
+    if (clearBtn) clearBtn.classList.remove('visible');
+  }
+  renderList();
+});
 districtFilterEl.addEventListener('change', function() { updateStats(); renderFilterPanel(); renderList(); });
 sortByEl.addEventListener('change', renderList);
-(async function init() { updateAdminUI(); searchEl.value = ''; districtFilterEl.value = ''; sortByEl.value = 'name'; loadFromFirebase(); })();
+(async function init() { updateAdminUI(); searchEl.value = ''; passportSearchEl.value = ''; districtFilterEl.value = ''; sortByEl.value = 'name'; loadFromFirebase(); })();
 </script>
 </body>
 </html>
