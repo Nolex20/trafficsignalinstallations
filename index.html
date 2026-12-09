@@ -232,7 +232,6 @@ select option { background: #1a1d23; }
 .login-box .btn-login-cancel:hover { background: rgba(255,255,255,0.2); }
 .login-error { color: #e74c3c; font-size: 14px; margin-top: 12px; display: none; padding: 10px 14px; background: rgba(231, 76, 60, 0.1); border-radius: 6px; border-left: 3px solid #e74c3c; }
 .login-error.show { display: block; }
-/* ✅ Пропорции полей поиска: 2/3 и 1/3 */
 .search-container.name-search { flex: 2; min-width: 0; }
 .search-container.passport-search { flex: 1; min-width: 0; }
 </style>
@@ -270,7 +269,6 @@ select option { background: #1a1d23; }
   </div>
   <div class="panel">
     <div class="controls">
-      <!-- ✅ Два поля поиска с пропорциями 2/3 и 1/3 -->
       <div class="controls-row" style="gap: 10px;">
         <div class="search-container name-search">
           <input type="text" id="search" placeholder="🔍 Поиск по названию...">
@@ -295,7 +293,6 @@ select option { background: #1a1d23; }
         <option value="district">Сортировать: по району</option>
         <option value="status">Сортировать: по статусу</option>
         <option value="cycle">Сортировать: по длительности цикла</option>
-        <option value="passport">📄 Сортировать: по номеру паспорта</option>
         <option value="eq-trafficLights">⚙️ По кол-ву светофоров (↓)</option>
         <option value="eq-trafficLights-asc">⚙️ По кол-ву светофоров (↑)</option>
         <option value="eq-poles">🏗️ По кол-ву колонок (↓)</option>
@@ -711,7 +708,6 @@ function countActiveFilters() {
   if (equipmentFilters.filterProgram2) count++;
   return count;
 }
-// ✅ Возвращает объекты с учётом выбранного района
 function getDistrictFilteredObjects() { const district = districtFilterEl.value; if (district === '') return objects; return objects.filter(o => o.district === district); }
 function countObjectsWithController(type) { return getDistrictFilteredObjects().filter(o => getEquipmentStats(o).controllerTypes.includes(type)).length; }
 function countObjectsWithAsud(type) { return getDistrictFilteredObjects().filter(o => getEquipmentStats(o).asudTypes.includes(type)).length; }
@@ -738,7 +734,6 @@ function renderFilterPanel() {
   let html = '';
   html += `<div class="filter-section"><div class="filter-section-title">🎛️ Тип контроллера</div><div class="filter-checkbox-list">${controllerCounts.map(c => `<div class="filter-checkbox-item"><input type="checkbox" id="ctrl-${c.type}" ${equipmentFilters.controllers.includes(c.type)?'checked':''} onchange="toggleControllerFilter('${c.type}')"><label for="ctrl-${c.type}">${c.type}</label><span class="count-badge">${c.count}</span></div>`).join('')}</div></div>`;
   html += `<div class="filter-section"><div class="filter-section-title">📡 Тип АСУД</div><div class="filter-checkbox-list">${asudCounts.map(a => `<div class="filter-checkbox-item"><input type="checkbox" id="asud-${a.type}" ${equipmentFilters.asud.includes(a.type)?'checked':''} onchange="toggleAsudFilter('${a.type}')"><label for="asud-${a.type}">${a.type}</label><span class="count-badge">${a.count}</span></div>`).join('')}</div></div>`;
-  // ✅ Фильтр "Фаза светофора" только для администраторов
   if (isAdmin()) {
     html += `<div class="filter-section"><div class="filter-section-title">🚦 Фаза светофора (статус)</div><div class="filter-checkbox-list">
       <div class="filter-checkbox-item"><input type="checkbox" id="phase-red" ${equipmentFilters.filterPhase.includes('red')?'checked':''} onchange="togglePhaseFilter('red')"><label for="phase-red" style="color:#e74c3c;">🔴 Красный (Отключён)</label><span class="count-badge">${phaseCounts.red}</span></div>
@@ -818,7 +813,6 @@ function updateMapMarkers() {
     }
   });
 }
-// ✅ Функция навигации к объекту на карте
 function navigateToObjectOnMap(id) {
   const obj = objects.find(x => x.id === id);
   if (!obj || !obj.coords) { alert('⚠️ Координаты объекта не заданы'); return; }
@@ -868,15 +862,6 @@ function sortObjects(arr, by) {
       case 'district': return a.district.localeCompare(b.district,'ru') || a.name.localeCompare(b.name,'ru');
       case 'status': { const order = { active: 0, in_development: 1, disabled: 2 }; return (order[a.status] || 0) - (order[b.status] || 0); }
       case 'cycle': return (a.cycle||0) - (b.cycle||0);
-      // ✅ Сортировка по номеру паспорта
-      case 'passport': {
-        const pa = (a.passportNumber || '').toLowerCase();
-        const pb = (b.passportNumber || '').toLowerCase();
-        if (pa === '' && pb === '') return 0;
-        if (pa === '') return 1;
-        if (pb === '') return -1;
-        return pa.localeCompare(pb, 'ru');
-      }
       case 'eq-trafficLights': return getEquipmentStats(b).totalTrafficLights - getEquipmentStats(a).totalTrafficLights;
       case 'eq-trafficLights-asc': return getEquipmentStats(a).totalTrafficLights - getEquipmentStats(b).totalTrafficLights;
       case 'eq-poles': return getEquipmentStats(b).totalPoles - getEquipmentStats(a).totalPoles;
@@ -891,12 +876,10 @@ function sortObjects(arr, by) {
   };
   return copy.sort(cmp);
 }
-// ✅ Функция нормализации для точного сравнения паспортов
 function normalizePassport(str) {
   if (!str) return '';
   return str.toString().toLowerCase().replace(/[\s\-_.]/g, '');
 }
-// ✅ ОБНОВЛЕННАЯ ФУНКЦИЯ: поиск по названию (частичный) И по номеру паспорта (точный)
 function getFilteredObjects() {
   const nameFilter = searchEl.value.toLowerCase().trim();
   const passportFilter = normalizePassport(passportSearchEl.value.trim());
@@ -936,8 +919,6 @@ function renderList() {
   });
 }
 function formatDate(dateStr) { if (!dateStr || dateStr === '—') return '—'; const parts = dateStr.split('-'); if (parts.length === 3) { return `${parts[2]}.${parts[1]}.${parts[0]}`; } return dateStr; }
-
-// ✅ Отображение циклов в столбик с подсветкой активного (или прочерк для "По вызову")
 function renderCyclesDisplay(o) {
   const currentMode = getCurrentMode(o);
   if (currentMode === 'on-demand' || currentMode === 'off') return '—';
@@ -973,8 +954,6 @@ function renderCyclesDisplay(o) {
   }
   return `<div style="display: flex; flex-direction: column; gap: 2px;">${parts.join('')}</div>`;
 }
-
-// ✅ Редактирование циклов только для используемых программ
 function startEditCycles(id) {
   adminAction('Редактирование длительности циклов', async () => {
     const o = objects.find(x => x.id === id);
@@ -1028,7 +1007,6 @@ function startEditCycles(id) {
     renderList();
   });
 }
-
 async function exportToExcel() {
   const btn = document.getElementById('btnExport');
   const originalText = btn.textContent;
@@ -1154,7 +1132,6 @@ async function exportToExcel() {
     if (exportObjects.length < objects.length) { alert(`✅ Экспортировано ${exportObjects.length} из ${objects.length} объектов (с учётом фильтров)`); }
   } catch (err) { console.error('Ошибка экспорта:', err); alert('❌ Ошибка при формировании Excel: ' + err.message); } finally { btn.textContent = originalText; btn.disabled = false; }
 }
-
 function formatFileSize(bytes) { if (bytes === 0) return '0 Bytes'; const k = 1024, sizes = ['Bytes','KB','MB','GB'], i = Math.floor(Math.log(bytes)/Math.log(k)); return Math.round(bytes/Math.pow(k,i)*100)/100 + ' ' + sizes[i]; }
 async function handlePdfUploadByType(objId, type, event) {
   adminAction('Загрузка PDF файла', async () => {
@@ -1287,8 +1264,6 @@ function startEditEquipment(id) { adminAction('Редактирование об
 async function saveEquipment(id) { if (!requireAdmin('Сохранение оборудования')) return; const o = objects.find(x => x.id === id); if (!o) return; o.equipment = tempEquipment; await database.ref(`objects/${id}/equipment`).set(o.equipment); editingPhaseDiagram = false; tempEquipment = null; showDetail(id); renderList(); renderFilterPanel(); }
 async function startEditName(id) { adminAction('Редактирование названия', async () => { const o = objects.find(x => x.id === id); if (!o) return; const currentName = o.name || ''; const newName = prompt('Введите новое название объекта:', currentName); if (newName === null) return; const trimmedName = newName.trim(); if (trimmedName === '') { alert('⚠️ Название не может быть пустым'); return; } if (trimmedName === currentName) return; o.name = trimmedName; await database.ref(`objects/${id}/name`).set(o.name); showDetail(id); renderList(); updateMapMarkers(); }); }
 async function toggleStatus(id) { adminAction('Изменение статуса', async () => { const o = objects.find(x => x.id === id); if (!o) return; const phaseOrder = ['green', 'yellow', 'red']; const currentPhaseIdx = phaseOrder.indexOf(o.phase === 'off' ? 'red' : o.phase); const newPhase = phaseOrder[(currentPhaseIdx + 1) % phaseOrder.length]; const newStatus = getStatusByPhase(newPhase); const newStatusConfig = STATUS_CONFIG[newStatus]; if (!confirm(`Перевести объект "${o.name}" в статус "${newStatusConfig.label}"?`)) return; o.status = newStatus; o.phase = newPhase; await database.ref(`objects/${id}`).update({ status: o.status, phase: o.phase }); showDetail(id); renderList(); updateStats(); renderFilterPanel(); alert(`✅ Статус объекта изменён на "${newStatusConfig.label}"`); }); }
-
-// ✅ showDetail: кнопка "На карте" рядом с названием, 3 колонки в расписании
 function showDetail(id) {
   const o = objects.find(x => x.id === id);
   if (!o) return;
@@ -1420,7 +1395,6 @@ function showDetail(id) {
     </div>
   `;
 }
-
 function startEditInventoryNumber(id) { adminAction('Редактирование инвентарного номера', () => { const o = objects.find(x => x.id === id); if (!o) return; const newVal = prompt('Введите инвентарный номер:', o.inventoryNumber || ''); if (newVal === null) return; o.inventoryNumber = newVal.trim(); database.ref(`objects/${id}/inventoryNumber`).set(o.inventoryNumber); showDetail(id); renderList(); }); }
 function startEditPassportNumber(id) { adminAction('Редактирование номера паспорта', () => { const o = objects.find(x => x.id === id); if (!o) return; const newVal = prompt('Введите номер паспорта:', o.passportNumber || ''); if (newVal === null) return; o.passportNumber = newVal.trim(); database.ref(`objects/${id}/passportNumber`).set(o.passportNumber); showDetail(id); renderList(); updateMapMarkers(); }); }
 async function startEditCoords(id) { adminAction('Редактирование координат', async () => { const o = objects.find(x => x.id === id); if (!o) return; const currentCoords = o.coords || ''; const newCoords = prompt('Введите координаты (формат: широта, долгота)\nНапример: 53.6884, 23.8258', currentCoords); if (newCoords === null) return; const trimmedCoords = newCoords.trim(); if (trimmedCoords !== '') { const parts = trimmedCoords.split(',').map(s => s.trim()); if (parts.length !== 2) { alert('⚠️ Неверный формат координат.\nИспользуйте формат: широта, долгота\nНапример: 53.6884, 23.8258'); return; } const lat = parseFloat(parts[0]); const lng = parseFloat(parts[1]); if (isNaN(lat) || isNaN(lng)) { alert('⚠️ Координаты должны быть числами.'); return; } if (lat < -90 || lat > 90 || lng < -180 || lng > 180) { alert('⚠️ Координаты вне допустимого диапазона.'); return; } o.coords = `${lat}, ${lng}`; } else { o.coords = ''; } await database.ref(`objects/${id}/coords`).set(o.coords); showDetail(id); renderList(); updateMapMarkers(); }); }
@@ -1523,7 +1497,6 @@ function openModal() { document.getElementById('modal').classList.add('active');
 function closeModal() { document.getElementById('modal').classList.remove('active'); document.getElementById('addForm').reset(); }
 document.getElementById('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
 document.getElementById('loginModal').addEventListener('click', e => { if (e.target.id === 'loginModal') closeLoginModal(); });
-// ✅ ОБНОВЛЕННАЯ ФУНКЦИЯ: статистика сверху с учётом района
 function updateStats() {
   const baseObjects = getDistrictFilteredObjects();
   document.getElementById('totalCount').textContent = baseObjects.length;
@@ -1531,7 +1504,6 @@ function updateStats() {
   document.getElementById('devCount').textContent = baseObjects.filter(o => o.status === 'in_development').length;
   document.getElementById('disabledCount').textContent = baseObjects.filter(o => o.status === 'disabled').length;
 }
-// ✅ ОБНОВЛЕННЫЕ ФУНКЦИИ ОЧИСТКИ ПОИСКА
 function clearSearch() {
   searchEl.value = '';
   const clearBtn = document.getElementById('searchClearBtn');
@@ -1546,7 +1518,6 @@ function clearPassportSearch() {
   renderList();
   passportSearchEl.focus();
 }
-// ✅ ОБНОВЛЕННЫЕ ОБРАБОТЧИКИ СОБЫТИЙ ДЛЯ ДВУХ ПОЛЕЙ ПОИСКА
 searchEl.addEventListener('input', function() {
   const clearBtn = document.getElementById('searchClearBtn');
   openList();
