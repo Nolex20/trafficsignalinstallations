@@ -236,7 +236,6 @@ select optgroup option { background: #1a1d23; color: #e4e6eb; font-weight: 400; 
 .login-box .btn-login-cancel:hover { background: rgba(255,255,255,0.2); }
 .login-error { color: #e74c3c; font-size: 14px; margin-top: 12px; display: none; padding: 10px 14px; background: rgba(231, 76, 60, 0.1); border-radius: 6px; border-left: 3px solid #e74c3c; }
 .login-error.show { display: block; }
-/* ✅ Пропорции полей поиска: 2/3 и 1/3 */
 .search-container.name-search { flex: 2; min-width: 0; }
 .search-container.passport-search { flex: 1; min-width: 0; }
 </style>
@@ -289,13 +288,13 @@ select optgroup option { background: #1a1d23; color: #e4e6eb; font-weight: 400; 
           <div class="toggle-switch"></div>
           <span class="toggle-label">Список</span>
         </div>
-        <select id="districtFilter"><option value="">Все районы</option></select>
+        <select id="districtFilter"><option value="">Все города</option></select>
         <button class="btn-add" onclick="handleAddObject()">➕ Добавить</button>
       </div>
       <select id="sortBy">
         <option value="name">Сортировать: по названию (А-Я)</option>
         <option value="name-desc">Сортировать: по названию (Я-А)</option>
-        <option value="district">Сортировать: по району</option>
+        <option value="district">Сортировать: по городу</option>
         <option value="status">Сортировать: по статусу</option>
         <option value="cycle">Сортировать: по длительности цикла</option>
         <option value="passport">📄 Сортировать: по номеру паспорта</option>
@@ -360,7 +359,7 @@ select optgroup option { background: #1a1d23; color: #e4e6eb; font-weight: 400; 
     <form id="addForm" onsubmit="addObject(event)">
       <div class="form-group"><label>Название *</label><input type="text" id="f-name" required placeholder="Перекрёсток Ленина — Пушкина"></div>
       <div class="form-row">
-        <div class="form-group"><label>Район *</label><input type="text" id="f-district" required list="districtsList" placeholder="Выберите район"><datalist id="districtsList"></datalist></div>
+        <div class="form-group"><label>Город *</label><input type="text" id="f-district" required list="districtsList" placeholder="Выберите город"><datalist id="districtsList"></datalist></div>
         <div class="form-group"><label>Статус</label>
           <select id="f-status">
             <option value="active">🟢 Работает</option>
@@ -390,7 +389,7 @@ const GRODNO_CENTER = [53.6884, 23.8258];
 const GRODNO_ZOOM = 13;
 let savedMapState = { center: [...GRODNO_CENTER], zoom: GRODNO_ZOOM };
 
-// ✅ НОВАЯ СТРУКТУРА: районы с городами
+// ✅ Структура: районы с городами
 const DISTRICTS_MAP = {
   'Гродненский район': ['г. Гродно', 'г. Скидель'],
   'Волковысский район': ['г. Волковыск', 'г. Мосты', 'г.п. Бол. Берестовица', 'г.п. Свислочь', 'р.п. Пограничный'],
@@ -848,7 +847,7 @@ function updateMapMarkers() {
         const p = new ymaps.Placemark(coords, {
           hintContent: `${obj.name} | Цикл: ${obj.cycle || 0} сек`,
           iconContent: passportLabel,
-          balloonContent: `<div style="padding:10px;max-width:300px;font-size:14px;"><h4 style="font-size:16px;margin-bottom:8px;">${obj.name}</h4><p><b>Район:</b> ${obj.district}</p><p><b>Инв. номер:</b> ${obj.inventoryNumber||'—'}</p><p><b>№ паспорта:</b> ${obj.passportNumber||'—'}</p><p><b>Цикл:</b> ${obj.cycle || 0} сек</p><p><b>Статус:</b> <span style="color:${STATUS_CONFIG[obj.status]?.color || '#999'}">${STATUS_CONFIG[obj.status]?.label || 'Неизвестно'}</span></p><p style="margin-top:8px;color:#3498db;font-size:13px;">👉 Нажмите на метку для подробной информации</p></div>`
+          balloonContent: `<div style="padding:10px;max-width:300px;font-size:14px;"><h4 style="font-size:16px;margin-bottom:8px;">${obj.name}</h4><p><b>Город:</b> ${obj.district}</p><p><b>Инв. номер:</b> ${obj.inventoryNumber||'—'}</p><p><b>№ паспорта:</b> ${obj.passportNumber||'—'}</p><p><b>Цикл:</b> ${obj.cycle || 0} сек</p><p><b>Статус:</b> <span style="color:${STATUS_CONFIG[obj.status]?.color || '#999'}">${STATUS_CONFIG[obj.status]?.label || 'Неизвестно'}</span></p><p style="margin-top:8px;color:#3498db;font-size:13px;">👉 Нажмите на метку для подробной информации</p></div>`
         }, { preset: `islands#${color}Icon`, iconColor: color });
         p.events.add('click', function (e) { p.balloon.close(); closeMap(); showDetail(obj.id); setTimeout(() => { detailEl.scrollTop = 0; }, 100); });
         myMap.geoObjects.add(p);
@@ -897,10 +896,10 @@ function getCurrentMode(o) {
 }
 function isTimeInRange(current, start, end) { if (start === '00:00' && end === '00:00') return true; return start <= end ? (current >= start && current < end) : (current >= start || current < end); }
 
-// ✅ ОБНОВЛЕННАЯ ФУНКЦИЯ: построение select с группировкой по районам (без слова "Весь")
+// ✅ Построение select с группировкой по районам (без слова "Весь")
 function updateDistrictOptions() {
   const current = districtFilterEl.value;
-  let html = '<option value="">Все районы</option>';
+  let html = '<option value="">Все города</option>';
   
   for (const [region, cities] of Object.entries(DISTRICTS_MAP)) {
     html += `<optgroup label="📍 ${region}">`;
@@ -999,7 +998,7 @@ function renderList() {
     const statusConfig = STATUS_CONFIG[o.status] || STATUS_CONFIG.active;
     const equipBadges = getEquipCountBadgesForItem(o);
     const region = getRegionByCity(o.district) || '';
-    // ✅ Бирюзовый цвет для района (вместо фиолетового)
+    // ✅ Бирюзовый цвет для района
     const regionBadge = region ? `<span class="badge" style="background:rgba(0, 188, 212, 0.2); color:#00bcd4; border:1px solid rgba(0, 188, 212, 0.4);">📍 ${region}</span>` : '';
     const div = document.createElement('div');
     div.className = 'item' + (o.id === currentId ? ' active' : '');
@@ -1114,7 +1113,7 @@ async function exportToExcel() {
     const worksheet = workbook.addWorksheet('Светофорные объекты');
     const columnsDef = [
       { header: 'Название', key: 'name', width: 45 },
-      { header: 'Район', key: 'district', width: 18 },
+      { header: 'Город', key: 'district', width: 18 },
       { header: 'Статус', key: 'status', width: 20 },
       { header: 'Инвентарный номер', key: 'inventory', width: 20 },
       { header: 'Номер паспорта', key: 'passport', width: 18 },
@@ -1220,7 +1219,7 @@ async function exportToExcel() {
     let suffix = '';
     if (searchVal) suffix += `_название-${searchVal.replace(/\s+/g, '_')}`;
     if (passportVal) suffix += `_паспорт-${passportVal.replace(/\s+/g, '_')}`;
-    if (districtVal) suffix += `_район-${districtVal.replace(/\s+/g, '_').replace('region:','')}`;
+    if (districtVal) suffix += `_город-${districtVal.replace(/\s+/g, '_').replace('region:','')}`;
     if (activeCount > 0) suffix += `_фильтры-${activeCount}`;
     const fileName = `Реестр_светофорных_объектов_${today}${suffix}.xlsx`;
     saveAs(blob, fileName);
@@ -1355,7 +1354,7 @@ function updateEqPoles(idx, field, value) { tempEquipment.poles[idx][field] = va
 function addEqDetectors() { if (!tempEquipment.detectors) tempEquipment.detectors = []; tempEquipment.detectors.push({type: DETECTOR_TYPES[0], count: 1}); renderEditEquipment(currentId); }
 function removeEqDetectors(idx) { tempEquipment.detectors.splice(idx,1); renderEditEquipment(currentId); }
 function updateEqDetectors(idx, field, value) { tempEquipment.detectors[idx][field] = value; }
-function renderEditEquipment(id) { const o = objects.find(x => x.id === id); if (!o) return; detailEl.innerHTML = `<h2>${o.name}</h2><div class="addr">${o.type || ''} · <span class="badge" style="background:rgba(255,255,255,0.1);padding:2px 8px;border-radius:10px;font-size:11px;">Район: ${o.district}</span></div><div class="traffic-light-visual"><div class="bulb ${o.phase==='red'?'on-red':''}"></div><div class="bulb ${o.phase==='yellow'?'on-yellow':''}"></div><div class="bulb ${o.phase==='green'?'on-green':''}"></div></div><div class="info-grid"><div class="info-card"><div class="label">Инвентарный номер</div><div class="value">${o.inventoryNumber||'—'}</div></div><div class="info-card"><div class="label">Номер паспорта</div><div class="value">${o.passportNumber||'—'}</div></div><div class="info-card"><div class="label">Длительность цикла</div><div class="value">${renderCyclesDisplay(o)}</div></div><div class="info-card"><div class="label">Статус</div><div class="value" style="color:${STATUS_CONFIG[o.status]?.color || '#999'}">${STATUS_CONFIG[o.status]?.label || 'Неизвестно'}</div></div></div><div class="editor-section"><div class="editor-header"><h3>⚙️ Редактор оборудования</h3></div><div style="font-size:14px;color:#c0c4cb;margin-bottom:12px;">Укажите оборудование светофорного объекта и его количество.</div>${renderEquipmentEditor(tempEquipment)}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;"><button class="btn" onclick="saveEquipment('${o.id}')">💾 Сохранить</button><button class="btn btn-cancel" onclick="cancelEdit('${o.id}')">Отмена</button></div>`; }
+function renderEditEquipment(id) { const o = objects.find(x => x.id === id); if (!o) return; detailEl.innerHTML = `<h2>${o.name}</h2><div class="addr">${o.type || ''} · <span class="badge" style="background:rgba(255,255,255,0.1);padding:2px 8px;border-radius:10px;font-size:11px;">Город: ${o.district}</span></div><div class="traffic-light-visual"><div class="bulb ${o.phase==='red'?'on-red':''}"></div><div class="bulb ${o.phase==='yellow'?'on-yellow':''}"></div><div class="bulb ${o.phase==='green'?'on-green':''}"></div></div><div class="info-grid"><div class="info-card"><div class="label">Инвентарный номер</div><div class="value">${o.inventoryNumber||'—'}</div></div><div class="info-card"><div class="label">Номер паспорта</div><div class="value">${o.passportNumber||'—'}</div></div><div class="info-card"><div class="label">Длительность цикла</div><div class="value">${renderCyclesDisplay(o)}</div></div><div class="info-card"><div class="label">Статус</div><div class="value" style="color:${STATUS_CONFIG[o.status]?.color || '#999'}">${STATUS_CONFIG[o.status]?.label || 'Неизвестно'}</div></div></div><div class="editor-section"><div class="editor-header"><h3>⚙️ Редактор оборудования</h3></div><div style="font-size:14px;color:#c0c4cb;margin-bottom:12px;">Укажите оборудование светофорного объекта и его количество.</div>${renderEquipmentEditor(tempEquipment)}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;"><button class="btn" onclick="saveEquipment('${o.id}')">💾 Сохранить</button><button class="btn btn-cancel" onclick="cancelEdit('${o.id}')">Отмена</button></div>`; }
 function startEditEquipment(id) { adminAction('Редактирование оборудования', () => { const o = objects.find(x => x.id === id); if (!o) return; editingPhaseDiagram = true; tempEquipment = o.equipment ? JSON.parse(JSON.stringify(o.equipment)) : getDefaultEquipment(); tempEquipment = migrateEquipment(tempEquipment); renderEditEquipment(id); }); }
 async function saveEquipment(id) { if (!requireAdmin('Сохранение оборудования')) return; const o = objects.find(x => x.id === id); if (!o) return; o.equipment = tempEquipment; await database.ref(`objects/${id}/equipment`).set(o.equipment); editingPhaseDiagram = false; tempEquipment = null; showDetail(id); renderList(); renderFilterPanel(); }
 async function startEditName(id) { adminAction('Редактирование названия', async () => { const o = objects.find(x => x.id === id); if (!o) return; const currentName = o.name || ''; const newName = prompt('Введите новое название объекта:', currentName); if (newName === null) return; const trimmedName = newName.trim(); if (trimmedName === '') { alert('⚠️ Название не может быть пустым'); return; } if (trimmedName === currentName) return; o.name = trimmedName; await database.ref(`objects/${id}/name`).set(o.name); showDetail(id); renderList(); updateMapMarkers(); }); }
@@ -1443,7 +1442,7 @@ function showDetail(id) {
     scheduleHtml = '<div style="color:#a0a4ab;font-size:15px;padding:10px;">Расписание не задано</div>';
   }
   const mapButtonHtml = o.coords ? `<button class="btn-map-sm" onclick="navigateToObjectOnMap('${o.id}')" title="Показать объект на карте">📍 На карте</button>` : '';
-  // ✅ Бирюзовый цвет для района в карточке объекта (вместо фиолетового)
+  // ✅ Бирюзовый цвет для района в карточке объекта
   const regionInfo = region ? ` · <span class="badge" style="background:rgba(0, 188, 212, 0.2); color:#00bcd4; border:1px solid rgba(0, 188, 212, 0.4); padding:2px 8px; border-radius:10px; font-size:11px;">📍 ${region}</span>` : '';
   detailEl.innerHTML = `
     <h2>
@@ -1461,7 +1460,7 @@ function showDetail(id) {
       <div class="info-card"><div class="label">Номер паспорта</div><div class="value editable-value" onclick="startEditPassportNumber('${o.id}')"><span>${passportNumber}</span>${editIcon}</div></div>
       <div class="info-card"><div class="label">Длительность цикла</div><div class="value editable-value" onclick="startEditCycles('${o.id}')" title="Нажмите, чтобы задать циклы для Программ 1, 2, 3"><span>${renderCyclesDisplay(o)}</span>${editIcon}</div></div>
       <div class="info-card"><div class="label">Статус</div><div class="value editable-value" onclick="toggleStatus('${o.id}')" title="Нажмите для изменения статуса"><span style="color:${statusConfig.color}">${statusConfig.label}</span>${editIcon}</div></div>
-      <div class="info-card"><div class="label">Район</div><div class="value">${o.district}</div></div>
+      <div class="info-card"><div class="label">Город</div><div class="value">${o.district}</div></div>
       <div class="info-card"><div class="label">Координаты</div><div class="value editable-value" onclick="startEditCoords('${o.id}')" title="Нажмите, чтобы изменить координаты" style="font-size:14px;"><span>${coordsVal}</span>${editIcon}</div></div>
     </div>
     <div class="mode-section">
@@ -1544,7 +1543,7 @@ function renderEditModeSchedule(id) {
   const emptyMessage = filteredSchedule.length === 0 ? '<div style="color:#a0a4ab;font-size:15px;text-align:center;padding:20px;">Для этого типа дней расписание не задано. Нажмите "+ Добавить период" чтобы создать.</div>' : '';
   detailEl.innerHTML = `
     <h2>${o.name}</h2>
-    <div class="addr">${o.type || ''} · <span class="badge" style="background:rgba(255,255,255,0.1);padding:2px 8px;border-radius:10px;font-size:11px;">Район: ${o.district}</span></div>
+    <div class="addr">${o.type || ''} · <span class="badge" style="background:rgba(255,255,255,0.1);padding:2px 8px;border-radius:10px;font-size:11px;">Город: ${o.district}</span></div>
     <div class="traffic-light-visual"><div class="bulb ${o.phase==='red'?'on-red':''}"></div><div class="bulb ${o.phase==='yellow'?'on-yellow':''}"></div><div class="bulb ${o.phase==='green'?'on-green':''}"></div></div>
     <div class="info-grid">
       <div class="info-card"><div class="label">Инвентарный номер</div><div class="value">${o.inventoryNumber||'—'}</div></div>
