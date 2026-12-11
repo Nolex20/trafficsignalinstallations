@@ -149,8 +149,11 @@ select option { background: #1a1d23; }
 .btn-sm { padding: 8px 14px; font-size: 14px; margin: 0; }
 .mode-editor-row { display: grid; grid-template-columns: 1fr 110px 110px 32px; gap: 8px; align-items: center; background: rgba(0,0,0,0.2); padding: 10px 14px; border-radius: 6px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.05); }
 .mode-editor-row select, .mode-editor-row input { padding: 8px 10px; font-size: 14px; }
+/* ✅ Скрытые поля времени для режимов "Круглосуточно" и "По вызову" */
 .mode-editor-row.on-demand-row { grid-template-columns: 1fr 32px; }
 .mode-editor-row.on-demand-row .time-display { grid-column: 2 / 3; color: #a0a4ab; font-size: 13px; text-align: center; font-style: italic; }
+.mode-editor-row.round-the-clock-row { grid-template-columns: 1fr 32px; }
+.mode-editor-row.round-the-clock-row .time-display { grid-column: 2 / 3; color: #e67e22; font-size: 13px; text-align: center; font-weight: 600; }
 .day-type-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
 .day-type-tab { flex: 1; min-width: 120px; padding: 10px 12px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; cursor: pointer; text-align: center; font-size: 12px; font-weight: 600; color: #a0a4ab; transition: all 0.2s; backdrop-filter: blur(4px); }
 .day-type-tab:hover { background: rgba(255,255,255,0.05); border-color: #f1c40f; color: #f1c40f; }
@@ -859,12 +862,8 @@ function updateDistrictOptions() { const existing = [...new Set(objects.map(o =>
 // ✅ Функция естественного сравнения строк (natural sort)
 function naturalCompare(a, b) {
   const ax = [], bx = [];
-  a.replace(/(\d+)|(\D+)/g, (_, $1, $2) => {
-    ax.push([$1 ? parseInt($1) : Infinity, ($2 || '').toLowerCase()]);
-  });
-  b.replace(/(\d+)|(\D+)/g, (_, $1, $2) => {
-    bx.push([$1 ? parseInt($1) : Infinity, ($2 || '').toLowerCase()]);
-  });
+  a.replace(/(\d+)|(\D+)/g, (_, $1, $2) => { ax.push([$1 ? parseInt($1) : Infinity, ($2 || '').toLowerCase()]); });
+  b.replace(/(\d+)|(\D+)/g, (_, $1, $2) => { bx.push([$1 ? parseInt($1) : Infinity, ($2 || '').toLowerCase()]); });
   while (ax.length && bx.length) {
     const an = ax.shift();
     const bn = bx.shift();
@@ -1440,16 +1439,48 @@ function startEditInventoryNumber(id) { adminAction('Редактировани�
 function startEditPassportNumber(id) { adminAction('Редактирование номера паспорта', () => { const o = objects.find(x => x.id === id); if (!o) return; const newVal = prompt('Введите номер паспорта:', o.passportNumber || ''); if (newVal === null) return; o.passportNumber = newVal.trim(); database.ref(`objects/${id}/passportNumber`).set(o.passportNumber); showDetail(id); renderList(); updateMapMarkers(); }); }
 async function startEditCoords(id) { adminAction('Редактирование координат', async () => { const o = objects.find(x => x.id === id); if (!o) return; const currentCoords = o.coords || ''; const newCoords = prompt('Введите координаты (формат: широта, долгота)\nНапример: 53.6884, 23.8258', currentCoords); if (newCoords === null) return; const trimmedCoords = newCoords.trim(); if (trimmedCoords !== '') { const parts = trimmedCoords.split(',').map(s => s.trim()); if (parts.length !== 2) { alert('⚠️ Неверный формат координат.\nИспользуйте формат: широта, долгота\nНапример: 53.6884, 23.8258'); return; } const lat = parseFloat(parts[0]); const lng = parseFloat(parts[1]); if (isNaN(lat) || isNaN(lng)) { alert('⚠️ Координаты должны быть числами.'); return; } if (lat < -90 || lat > 90 || lng < -180 || lng > 180) { alert('⚠️ Координаты вне допустимого диапазона.'); return; } o.coords = `${lat}, ${lng}`; } else { o.coords = ''; } await database.ref(`objects/${id}/coords`).set(o.coords); showDetail(id); renderList(); updateMapMarkers(); }); }
 function startEditModeSchedule(id) { adminAction('Редактирование режимов работы', () => { const o = objects.find(x => x.id === id); if (!o) return; editingPhaseDiagram = true; currentDayType = 'all'; tempModeSchedule = o.modeSchedule ? JSON.parse(JSON.stringify(o.modeSchedule)) : [{mode:'program1',start:'06:00',end:'22:00', dayType:'all', cycle: o.cycle || 60}]; renderEditModeSchedule(id); }); }
+
+// ✅ ОБНОВЛЕННАЯ ФУНКЦИЯ: скрытие полей времени для режимов "Круглосуточно" и "По вызову"
 function renderEditModeSchedule(id) {
   const o = objects.find(x => x.id === id);
   if (!o) return;
   const filteredSchedule = tempModeSchedule.filter(item => item.dayType === currentDayType);
   const scheduleRowsHtml = filteredSchedule.map((item, idx) => {
     const realIdx = tempModeSchedule.indexOf(item);
-    if (item.mode === 'on-demand') {
-      return `<div class="mode-editor-row on-demand-row"><select onchange="updateModeScheduleItem(${realIdx},'mode',this.value); renderEditModeSchedule('${id}');">${Object.keys(MODE_NAMES).map(m=>`<option value="${m}" ${item.mode===m?'selected':''}>${MODE_NAMES[m]}</option>`).join('')}</select><span class="time-display">Режим по вызову</span><button class="btn-icon danger" onclick="removeModeScheduleItem(${realIdx})" title="Удалить"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button></div>`;
+    const isRoundTheClock = item.mode === 'round-the-clock';
+    const isOnDemand = item.mode === 'on-demand';
+    if (isOnDemand) {
+      return `<div class="mode-editor-row on-demand-row">
+        <select onchange="updateModeScheduleItem(${realIdx},'mode',this.value); onModeChange(${realIdx}, this.value); renderEditModeSchedule('${id}');">
+          ${Object.keys(MODE_NAMES).map(m=>`<option value="${m}" ${item.mode===m?'selected':''}>${MODE_NAMES[m]}</option>`).join('')}
+        </select>
+        <span class="time-display">Режим по вызову</span>
+        <button class="btn-icon danger" onclick="removeModeScheduleItem(${realIdx})" title="Удалить">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+        </button>
+      </div>`;
     }
-    return `<div class="mode-editor-row"><select onchange="updateModeScheduleItem(${realIdx},'mode',this.value); renderEditModeSchedule('${id}');">${Object.keys(MODE_NAMES).map(m=>`<option value="${m}" ${item.mode===m?'selected':''}>${MODE_NAMES[m]}</option>`).join('')}</select><input type="time" value="${item.start}" onchange="updateModeScheduleItem(${realIdx},'start',this.value)"><input type="time" value="${item.end}" onchange="updateModeScheduleItem(${realIdx},'end',this.value)"><button class="btn-icon danger" onclick="removeModeScheduleItem(${realIdx})" title="Удалить"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button></div>`;
+    if (isRoundTheClock) {
+      return `<div class="mode-editor-row round-the-clock-row">
+        <select onchange="updateModeScheduleItem(${realIdx},'mode',this.value); onModeChange(${realIdx}, this.value); renderEditModeSchedule('${id}');">
+          ${Object.keys(MODE_NAMES).map(m=>`<option value="${m}" ${item.mode===m?'selected':''}>${MODE_NAMES[m]}</option>`).join('')}
+        </select>
+        <span class="time-display">24/7 (всё время)</span>
+        <button class="btn-icon danger" onclick="removeModeScheduleItem(${realIdx})" title="Удалить">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+        </button>
+      </div>`;
+    }
+    return `<div class="mode-editor-row">
+      <select onchange="updateModeScheduleItem(${realIdx},'mode',this.value); onModeChange(${realIdx}, this.value); renderEditModeSchedule('${id}');">
+        ${Object.keys(MODE_NAMES).map(m=>`<option value="${m}" ${item.mode===m?'selected':''}>${MODE_NAMES[m]}</option>`).join('')}
+      </select>
+      <input type="time" value="${item.start}" onchange="updateModeScheduleItem(${realIdx},'start',this.value)">
+      <input type="time" value="${item.end}" onchange="updateModeScheduleItem(${realIdx},'end',this.value)">
+      <button class="btn-icon danger" onclick="removeModeScheduleItem(${realIdx})" title="Удалить">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+      </button>
+    </div>`;
   }).join('');
   const emptyMessage = filteredSchedule.length === 0 ? '<div style="color:#a0a4ab;font-size:15px;text-align:center;padding:20px;">Для этого типа дней расписание не задано. Нажмите "+ Добавить период" чтобы создать.</div>' : '';
   detailEl.innerHTML = `
@@ -1487,6 +1518,23 @@ function renderEditModeSchedule(id) {
     </div>
   `;
 }
+
+// ✅ Автоматически устанавливает время при смене режима
+function onModeChange(idx, newMode) {
+  if (newMode === 'round-the-clock') {
+    tempModeSchedule[idx].start = '00:00';
+    tempModeSchedule[idx].end = '00:00';
+  } else if (newMode === 'on-demand') {
+    tempModeSchedule[idx].start = '00:00';
+    tempModeSchedule[idx].end = '00:00';
+  } else {
+    if (!tempModeSchedule[idx].start || (tempModeSchedule[idx].start === '00:00' && tempModeSchedule[idx].end === '00:00')) {
+      tempModeSchedule[idx].start = '06:00';
+      tempModeSchedule[idx].end = '22:00';
+    }
+  }
+}
+
 function selectDayType(dayType) { currentDayType = dayType; renderEditModeSchedule(currentId); }
 function addModeScheduleItem() { tempModeSchedule.push({mode:'program1',start:'06:00',end:'22:00', dayType: currentDayType, cycle: (objects.find(x => x.id === currentId)?.cycle) || 60}); renderEditModeSchedule(currentId); }
 function removeModeScheduleItem(idx) { if (!confirm('Удалить этот период?')) return; tempModeSchedule.splice(idx,1); renderEditModeSchedule(currentId); }
