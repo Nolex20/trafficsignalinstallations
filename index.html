@@ -403,6 +403,7 @@ const GRODNO_CENTER = [53.6884, 23.8258];
 const GRODNO_ZOOM = 13;
 let savedMapState = { center: [...GRODNO_CENTER], zoom: GRODNO_ZOOM };
 
+// ✅ Структура: районы с городами
 const DISTRICTS_MAP = {
   'Гродненский район': ['г. Гродно', 'г. Скидель'],
   'Волковысский район': ['г. Волковыск', 'г. Мосты', 'г.п. Бол. Берестовица', 'г.п. Свислочь', 'р.п. Пограничный'],
@@ -932,6 +933,8 @@ function getCurrentMode(o) {
   return o.workMode || 'program1';
 }
 function isTimeInRange(current, start, end) { if (start === '00:00' && end === '00:00') return true; return start <= end ? (current >= start && current < end) : (current >= start || current < end); }
+
+// ✅ Построение select с группировкой по районам
 function updateDistrictOptions() {
   const current = districtFilterEl.value;
   let html = '<option value="">Все города</option>';
@@ -946,6 +949,8 @@ function updateDistrictOptions() {
   districtFilterEl.innerHTML = html;
   document.getElementById('districtsList').innerHTML = DISTRICTS_LIST.map(d => `<option value="${d}">`).join('');
 }
+
+// ✅ Функция естественного сравнения строк (natural sort)
 function naturalCompare(a, b) {
   const ax = [], bx = [];
   a.replace(/(\d+)|(\D+)/g, (_, $1, $2) => { ax.push([$1 ? parseInt($1) : Infinity, ($2 || '').toLowerCase()]); });
@@ -959,6 +964,7 @@ function naturalCompare(a, b) {
   }
   return ax.length - bx.length;
 }
+
 function sortObjects(arr, by) {
   const copy = [...arr];
   const cmp = (a,b) => {
@@ -968,6 +974,7 @@ function sortObjects(arr, by) {
       case 'district': return a.district.localeCompare(b.district,'ru') || a.name.localeCompare(b.name,'ru');
       case 'status': { const order = { active: 0, in_development: 1, disabled: 2 }; return (order[a.status] || 0) - (order[b.status] || 0); }
       case 'cycle': return (a.cycle||0) - (b.cycle||0);
+      // ✅ Сортировка по номеру паспорта (естественная: 1, 2, 3, ..., 99, 100, 101)
       case 'passport': {
         const pa = a.passportNumber || '';
         const pb = b.passportNumber || '';
@@ -990,10 +997,13 @@ function sortObjects(arr, by) {
   };
   return copy.sort(cmp);
 }
+
+// ✅ Функция нормализации для точного сравнения паспортов
 function normalizePassport(str) {
   if (!str) return '';
   return str.toString().toLowerCase().replace(/[\s\-_.]/g, '');
 }
+
 function getFilteredObjects() {
   const nameFilter = searchEl.value.toLowerCase().trim();
   const passportFilter = normalizePassport(passportSearchEl.value.trim());
@@ -1008,6 +1018,7 @@ function getFilteredObjects() {
   filtered = sortObjects(filtered, sortBy);
   return filtered;
 }
+
 function renderList() {
   const listContainer = document.getElementById('listContainer');
   const listHint = document.getElementById('listHint');
@@ -1036,6 +1047,7 @@ function renderList() {
     listEl.appendChild(div);
   });
 }
+
 function formatDate(dateStr) { if (!dateStr || dateStr === '—') return '—'; const parts = dateStr.split('-'); if (parts.length === 3) { return `${parts[2]}.${parts[1]}.${parts[0]}`; } return dateStr; }
 function formatDateTime(dateStr) {
   if (!dateStr) return '—';
@@ -1044,6 +1056,7 @@ function formatDateTime(dateStr) {
     return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
   } catch(e) { return dateStr; }
 }
+
 function renderCyclesDisplay(o) {
   const currentMode = getCurrentMode(o);
   if (currentMode === 'on-demand' || currentMode === 'off') return '—';
@@ -1079,6 +1092,7 @@ function renderCyclesDisplay(o) {
   }
   return `<div style="display: flex; flex-direction: column; gap: 2px;">${parts.join('')}</div>`;
 }
+
 function startEditCycles(id) {
   adminAction('Редактирование длительности циклов', async () => {
     const o = objects.find(x => x.id === id);
@@ -1535,6 +1549,7 @@ function showDetail(id) {
   }
   const mapButtonHtml = o.coords ? `<button class="btn-map-sm" onclick="navigateToObjectOnMap('${o.id}')" title="Показать объект на карте">📍 На карте</button>` : '';
   const regionInfo = region ? ` · <span class="badge" style="background:rgba(0, 188, 212, 0.2); color:#00bcd4; border:1px solid rgba(0, 188, 212, 0.4); padding:2px 8px; border-radius:10px; font-size:11px;">📍 ${region}</span>` : '';
+  // ✅ Секция заметок в конце (после оборудования)
   const notesSectionHtml = renderNotesSection(o);
   detailEl.innerHTML = `
     <h2>
@@ -1776,8 +1791,23 @@ passportSearchEl.addEventListener('input', function() {
   }
   renderList();
 });
-districtFilterEl.addEventListener('change', function() { openList(); updateStats(); renderFilterPanel(); renderList(); });
+
+// ✅ Автоматическая смена сортировки при выборе города
+districtFilterEl.addEventListener('change', function() {
+  openList();
+  updateStats();
+  renderFilterPanel();
+  if (districtFilterEl.value === '') {
+    sortByEl.value = 'name';  // Все города → по названию
+  } else {
+    sortByEl.value = 'passport';  // Конкретный город → по паспорту
+  }
+  renderList();
+});
+
 sortByEl.addEventListener('change', renderList);
+
+// ✅ По умолчанию сортировка по названию (для "Все города")
 (async function init() { updateAdminUI(); searchEl.value = ''; passportSearchEl.value = ''; districtFilterEl.value = ''; sortByEl.value = 'name'; loadFromFirebase(); })();
 </script>
 </body>
