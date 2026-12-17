@@ -403,7 +403,6 @@ const GRODNO_CENTER = [53.6884, 23.8258];
 const GRODNO_ZOOM = 13;
 let savedMapState = { center: [...GRODNO_CENTER], zoom: GRODNO_ZOOM };
 
-// ✅ Структура: районы с городами
 const DISTRICTS_MAP = {
   'Гродненский район': ['г. Гродно', 'г. Скидель'],
   'Волковысский район': ['г. Волковыск', 'г. Мосты', 'г.п. Бол. Берестовица', 'г.п. Свислочь', 'р.п. Пограничный'],
@@ -813,6 +812,7 @@ function renderFilterPanel() {
     <div class="filter-checkbox-item"><input type="checkbox" id="filter-round-the-clock" ${equipmentFilters.filterRoundTheClock?'checked':''} onchange="toggleRoundTheClockFilter()"><label for="filter-round-the-clock" style="color:#e67e22;">🟠 Круглосуточный режим</label><span class="count-badge">${roundTheClockCount}</span></div>
     ${isAdmin() ? `<div class="filter-checkbox-item"><input type="checkbox" id="filter-program2" ${equipmentFilters.filterProgram2?'checked':''} onchange="toggleProgram2Filter()"><label for="filter-program2" style="color:#3498db;">🔵 Программа 2</label><span class="count-badge">${program2Count}</span></div>` : ''}
   </div></div>`;
+  // ✅ Фильтр по заметкам — только для администраторов
   if (isAdmin()) {
     html += `<div class="filter-section"><div class="filter-section-title">📝 Заметки/пометки</div>
       <div style="display:flex;align-items:center;gap:8px;">
@@ -934,7 +934,6 @@ function getCurrentMode(o) {
 }
 function isTimeInRange(current, start, end) { if (start === '00:00' && end === '00:00') return true; return start <= end ? (current >= start && current < end) : (current >= start || current < end); }
 
-// ✅ Построение select с группировкой по районам
 function updateDistrictOptions() {
   const current = districtFilterEl.value;
   let html = '<option value="">Все города</option>';
@@ -950,7 +949,6 @@ function updateDistrictOptions() {
   document.getElementById('districtsList').innerHTML = DISTRICTS_LIST.map(d => `<option value="${d}">`).join('');
 }
 
-// ✅ Функция естественного сравнения строк (natural sort)
 function naturalCompare(a, b) {
   const ax = [], bx = [];
   a.replace(/(\d+)|(\D+)/g, (_, $1, $2) => { ax.push([$1 ? parseInt($1) : Infinity, ($2 || '').toLowerCase()]); });
@@ -974,7 +972,6 @@ function sortObjects(arr, by) {
       case 'district': return a.district.localeCompare(b.district,'ru') || a.name.localeCompare(b.name,'ru');
       case 'status': { const order = { active: 0, in_development: 1, disabled: 2 }; return (order[a.status] || 0) - (order[b.status] || 0); }
       case 'cycle': return (a.cycle||0) - (b.cycle||0);
-      // ✅ Сортировка по номеру паспорта (естественная: 1, 2, 3, ..., 99, 100, 101)
       case 'passport': {
         const pa = a.passportNumber || '';
         const pb = b.passportNumber || '';
@@ -998,7 +995,6 @@ function sortObjects(arr, by) {
   return copy.sort(cmp);
 }
 
-// ✅ Функция нормализации для точного сравнения паспортов
 function normalizePassport(str) {
   if (!str) return '';
   return str.toString().toLowerCase().replace(/[\s\-_.]/g, '');
@@ -1038,7 +1034,8 @@ function renderList() {
     const equipBadges = getEquipCountBadgesForItem(o);
     const region = getRegionByCity(o.district) || '';
     const regionBadge = region ? `<span class="badge" style="background:rgba(0, 188, 212, 0.2); color:#00bcd4; border:1px solid rgba(0, 188, 212, 0.4);">📍 ${region}</span>` : '';
-    const notesBadge = (isAdmin() && o.notes && Array.isArray(o.notes) && o.notes.length > 0) ? `<span class="notes-badge" onclick="event.stopPropagation(); showDetail('${o.id}')" title="Открыть заметки">📝 ${o.notes.length}</span>` : '';
+    // ✅ Бейдж заметок виден всем пользователям
+    const notesBadge = (o.notes && Array.isArray(o.notes) && o.notes.length > 0) ? `<span class="notes-badge" onclick="event.stopPropagation(); showDetail('${o.id}')" title="Открыть заметки">📝 ${o.notes.length}</span>` : '';
     const div = document.createElement('div');
     div.className = 'item' + (o.id === currentId ? ' active' : '') + ((o.notes && o.notes.length > 0) ? ' has-notes' : '');
     div.dataset.id = o.id;
@@ -1056,7 +1053,6 @@ function formatDateTime(dateStr) {
     return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
   } catch(e) { return dateStr; }
 }
-
 function renderCyclesDisplay(o) {
   const currentMode = getCurrentMode(o);
   if (currentMode === 'on-demand' || currentMode === 'off') return '—';
@@ -1092,7 +1088,6 @@ function renderCyclesDisplay(o) {
   }
   return `<div style="display: flex; flex-direction: column; gap: 2px;">${parts.join('')}</div>`;
 }
-
 function startEditCycles(id) {
   adminAction('Редактирование длительности циклов', async () => {
     const o = objects.find(x => x.id === id);
@@ -1147,27 +1142,33 @@ function startEditCycles(id) {
   });
 }
 
-// ✅ СИСТЕМА ЗАМЕТОК/ПОМЕТОК (только для администраторов)
+// ✅ СИСТЕМА ЗАМЕТОК/ПОМЕТОК — видна всем, редактируется только админом
 function renderNotesSection(o) {
-  if (!isAdmin()) return '';
+  // ✅ Убрана проверка isAdmin() — секция видна всем
   const notes = (o.notes && Array.isArray(o.notes)) ? o.notes : [];
   const notesHtml = notes.length > 0 ? notes.map((note, idx) => {
     const dateStr = formatDateTime(note.date);
     const author = note.author || 'Админ';
     const escapedText = note.text.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+    // ✅ Кнопка "Удалить" только для администраторов
+    const deleteBtn = isAdmin() ? `<button class="note-delete" onclick="deleteNote('${o.id}', ${idx})" title="Удалить заметку">🗑️ Удалить</button>` : '';
     return `<div class="note-item">
       <div class="note-text">${escapedText}</div>
       <div class="note-meta">
         <span>👤 ${author} · ${dateStr}</span>
-        <button class="note-delete" onclick="deleteNote('${o.id}', ${idx})" title="Удалить заметку">🗑️ Удалить</button>
+        ${deleteBtn}
       </div>
     </div>`;
-  }).join('') : '<div class="notes-empty">📝 Заметок пока нет. Нажмите "➕ Добавить заметку" чтобы создать.</div>';
+  }).join('') : '<div class="notes-empty">📝 Заметок пока нет.</div>';
+  
+  // ✅ Кнопка "Добавить заметку" только для администраторов
+  const addBtn = isAdmin() ? `<button class="btn-notes" onclick="addNote('${o.id}')" style="margin-top:12px;">➕ Добавить заметку</button>` : '';
+  
   return `
     <div class="notes-section">
       <h3>📝 Заметки / пометки (${notes.length})</h3>
       <div class="notes-list">${notesHtml}</div>
-      <button class="btn-notes" onclick="addNote('${o.id}')" style="margin-top:12px;">➕ Добавить заметку</button>
+      ${addBtn}
     </div>
   `;
 }
@@ -1264,8 +1265,8 @@ async function exportToExcel() {
     trafficHeader.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2C3E50' } };
     trafficHeader.alignment = { horizontal: 'center', vertical: 'middle' };
     trafficHeader.border = { top: { style: 'thin', color: { argb: 'FFBDC3C7' } }, left: { style: 'thin', color: { argb: 'FFBDC3C7' } }, bottom: { style: 'thin', color: { argb: 'FFBDC3C7' } }, right: { style: 'thin', color: { argb: 'FFBDC3C7' } } };
-    worksheet.mergeCells('R1:X1');
-    const polesHeader = worksheet.getCell('R1');
+    worksheet.mergeCells('Q1:W1');
+    const polesHeader = worksheet.getCell('Q1');
     polesHeader.value = 'Колонки';
     polesHeader.font = { bold: true, size: 11, color: { argb: 'FFFFFFFF' } };
     polesHeader.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2C3E50' } };
@@ -1549,7 +1550,6 @@ function showDetail(id) {
   }
   const mapButtonHtml = o.coords ? `<button class="btn-map-sm" onclick="navigateToObjectOnMap('${o.id}')" title="Показать объект на карте">📍 На карте</button>` : '';
   const regionInfo = region ? ` · <span class="badge" style="background:rgba(0, 188, 212, 0.2); color:#00bcd4; border:1px solid rgba(0, 188, 212, 0.4); padding:2px 8px; border-radius:10px; font-size:11px;">📍 ${region}</span>` : '';
-  // ✅ Секция заметок в конце (после оборудования)
   const notesSectionHtml = renderNotesSection(o);
   detailEl.innerHTML = `
     <h2>
@@ -1791,23 +1791,18 @@ passportSearchEl.addEventListener('input', function() {
   }
   renderList();
 });
-
-// ✅ Автоматическая смена сортировки при выборе города
 districtFilterEl.addEventListener('change', function() {
   openList();
   updateStats();
   renderFilterPanel();
   if (districtFilterEl.value === '') {
-    sortByEl.value = 'name';  // Все города → по названию
+    sortByEl.value = 'name';
   } else {
-    sortByEl.value = 'passport';  // Конкретный город → по паспорту
+    sortByEl.value = 'passport';
   }
   renderList();
 });
-
 sortByEl.addEventListener('change', renderList);
-
-// ✅ По умолчанию сортировка по названию (для "Все города")
 (async function init() { updateAdminUI(); searchEl.value = ''; passportSearchEl.value = ''; districtFilterEl.value = ''; sortByEl.value = 'name'; loadFromFirebase(); })();
 </script>
 </body>
