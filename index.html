@@ -83,16 +83,15 @@ select optgroup option { background: #1a1d23; color: #e4e6eb; font-weight: 400; 
 .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
 .info-card { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255,255,255,0.05); padding: 14px 16px; border-radius: 8px; }
 .info-card .label { font-size: 12px; color: #a0a4ab; text-transform: uppercase; font-weight: 600; letter-spacing: 0.3px; }
-.info-card .value { font-size: 18px; font-weight: 600; margin-top: 5px; }
-/* ✅ Копируемое значение — курсор copy и подсветка */
-.info-card .copyable-value { cursor: copy; padding: 5px 8px; border-radius: 4px; transition: background 0.2s; display: flex; align-items: center; gap: 6px; position: relative; }
+/* ✅ Значение и карандаш в ОДНОЙ строке — карточка не расширяется */
+.info-card .value-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 5px; }
+.info-card .copyable-value { cursor: copy; padding: 5px 8px; border-radius: 4px; transition: background 0.2s; flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 600; position: relative; }
 .info-card .copyable-value:hover { background: rgba(46, 204, 113, 0.15); }
-.info-card .copyable-value::after { content: '📋'; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; opacity: 0; transition: opacity 0.2s; }
+.info-card .copyable-value::after { content: '📋'; font-size: 12px; opacity: 0; transition: opacity 0.2s; }
 .info-card .copyable-value:hover::after { opacity: 0.7; }
-/* ✅ Кнопка редактирования — отдельный стиль */
-.info-card .edit-btn { cursor: pointer; font-size: 12px; opacity: 0.7; transition: opacity 0.2s; color: #f1c40f; background: none; border: none; padding: 4px 8px; border-radius: 4px; margin-top: 4px; display: inline-block; text-align: right; width: 100%; }
-.info-card .edit-btn:hover { opacity: 1; background: rgba(241, 196, 15, 0.15); }
-.info-card .edit-icon { font-size: 13px; opacity: 0.6; }
+.info-card .pencil-btn { cursor: pointer; font-size: 15px; opacity: 0.45; transition: opacity 0.2s; flex-shrink: 0; padding: 4px 6px; border-radius: 4px; }
+.info-card .pencil-btn:hover { opacity: 1; background: rgba(241, 196, 15, 0.15); }
+.info-card .value { font-size: 18px; font-weight: 600; margin-top: 5px; }
 .btn { background: rgba(241, 196, 15, 0.9); backdrop-filter: blur(4px); color: #1a1d23; border: 1px solid rgba(255,255,255,0.2); padding: 12px 22px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 12px; margin-right: 8px; transition: all 0.2s; font-size: 15px; }
 .btn:hover { background: #f1c40f; }
 .btn-danger { background: rgba(231, 76, 60, 0.8); backdrop-filter: blur(4px); color: #fff; border: 1px solid rgba(255,255,255,0.1); }
@@ -155,10 +154,10 @@ select optgroup option { background: #1a1d23; color: #e4e6eb; font-weight: 400; 
 .pdf-info { flex: 1; min-width: 0; }
 .pdf-name { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pdf-meta { font-size: 12px; color: #a0a4ab; margin-top: 2px; }
-.pdf-actions { display: flex; gap: 4px; }
+.pdf-actions { display: flex; gap: 4px; flex-shrink: 0; }
 .pdf-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.05); color: #e4e6eb; width: 32px; height: 32px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: background 0.2s; }
 .pdf-btn:hover { background: rgba(255,255,255,0.2); }
-.pdf-btn.danger:hover { background: rgba(231, 76, 60, 0.3); }
+.pdf-btn.danger:hover { background: rgba(231, 76, 60, 0.4); }
 .upload-pdf-btn { background: rgba(0,0,0,0.2); border: 2px dashed rgba(255,255,255,0.1); border-radius: 8px; padding: 18px; text-align: center; cursor: pointer; transition: all 0.3s; margin-top: 12px; font-size: 14px; color: #a0a4ab; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .upload-pdf-btn:hover { background: rgba(255,255,255,0.05); border-color: #f1c40f; color: #f1c40f; }
 .upload-pdf-btn input[type="file"] { display: none; }
@@ -430,7 +429,7 @@ const GRODNO_CENTER = [53.6884, 23.8258];
 const GRODNO_ZOOM = 13;
 let savedMapState = { center: [...GRODNO_CENTER], zoom: GRODNO_ZOOM };
 
-// ✅ Структура: районы с городами
+// ✅ Районы с городами
 const DISTRICTS_MAP = {
   'Гродненский район': ['г. Гродно', 'г. Скидель'],
   'Волковысский район': ['г. Волковыск', 'г. Мосты', 'г.п. Бол. Берестовица', 'г.п. Свислочь', 'р.п. Пограничный'],
@@ -439,59 +438,56 @@ const DISTRICTS_MAP = {
   'Новогрудский район': ['г. Новогрудок', 'г.п. Ивье'],
   'Сморгонский район': ['г. Сморгонь', 'г. Островец', 'г. Ошмяны']
 };
-
 const DISTRICTS_LIST = Object.values(DISTRICTS_MAP).flat();
 
 function isAdmin() { return localStorage.getItem(ADMIN_TOKEN_KEY) === ADMIN_TOKEN_VALUE; }
-
 function getRegionByCity(city) {
   for (const [region, cities] of Object.entries(DISTRICTS_MAP)) {
     if (cities.includes(city)) return region;
   }
   return null;
 }
-
-function getCitiesByRegion(region) {
-  return DISTRICTS_MAP[region] || [];
-}
-
+function getCitiesByRegion(region) { return DISTRICTS_MAP[region] || []; }
 function matchesDistrictFilter(objectDistrict, filterValue) {
   if (!filterValue || filterValue === '') return true;
   if (filterValue.startsWith('region:')) {
     const regionName = filterValue.replace('region:', '');
-    const cities = getCitiesByRegion(regionName);
-    return cities.includes(objectDistrict);
+    return getCitiesByRegion(regionName).includes(objectDistrict);
   }
   return objectDistrict === filterValue;
 }
 
-// ✅ Функция копирования в буфер обмена с визуальной обратной связью
+// ✅ Копирование в буфер обмена
 function copyToClipboard(text, element) {
   if (!text || text === '—' || text === 'Не задан' || text === 'Не заданы') {
-    showCopyFeedback(element, '⚠️ Нечего копировать', '#f39c12');
+    showCopyFeedback('⚠️ Нечего копировать', '#f39c12');
     return;
   }
   const cleanText = text.replace(/<[^>]*>/g, '').trim();
-  navigator.clipboard.writeText(cleanText).then(() => {
-    showCopyFeedback(element, '✓ Скопировано: ' + cleanText, '#2ecc71');
-  }).catch(err => {
-    const textarea = document.createElement('textarea');
-    textarea.value = cleanText;
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    document.body.appendChild(textarea);
-    textarea.select();
-    try {
-      document.execCommand('copy');
-      showCopyFeedback(element, '✓ Скопировано: ' + cleanText, '#2ecc71');
-    } catch(e) {
-      showCopyFeedback(element, '❌ Ошибка копирования', '#e74c3c');
-    }
-    document.body.removeChild(textarea);
-  });
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(cleanText).then(() => {
+      showCopyFeedback('✓ Скопировано: ' + cleanText, '#2ecc71');
+    }).catch(() => { fallbackCopy(cleanText); });
+  } else {
+    fallbackCopy(cleanText);
+  }
 }
-
-function showCopyFeedback(element, message, color) {
+function fallbackCopy(cleanText) {
+  const textarea = document.createElement('textarea');
+  textarea.value = cleanText;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    document.execCommand('copy');
+    showCopyFeedback('✓ Скопировано: ' + cleanText, '#2ecc71');
+  } catch(e) {
+    showCopyFeedback('❌ Ошибка копирования', '#e74c3c');
+  }
+  document.body.removeChild(textarea);
+}
+function showCopyFeedback(message, color) {
   const existing = document.querySelector('.copy-feedback');
   if (existing) existing.remove();
   const feedback = document.createElement('div');
@@ -521,6 +517,7 @@ function updateAdminUI() {
   }
   renderFilterPanel();
   updateStats();
+  if (currentId) showDetail(currentId);
 }
 function openLoginModal(actionName, actionFn) {
   pendingAction = { name: actionName, fn: actionFn };
@@ -561,6 +558,7 @@ function handleAdminClick() {
 }
 function adminAction(actionName, fn) { if (isAdmin()) return fn(); else { openLoginModal(actionName, fn); return null; } }
 function requireAdmin(actionName) { if (!isAdmin()) { openLoginModal(actionName, () => {}); return false; } return true; }
+
 const firebaseConfig = {
   apiKey: "AIzaSyCNQqPm7-Bk1ZYe2fFiZneCnZymimbeH-c",
   authDomain: "traffic-lights-grodno.firebaseapp.com",
@@ -573,6 +571,7 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const database = firebase.database();
 const storage = firebase.storage();
+
 const CONTROLLER_TYPES = ['ДУМКА-16','ДУМКА-32','ДУМКА-48','ДУМКА-64','ДУМКА-80','СИДК-16','СИДК-24','СИДК-32','СИДК-58','БДКЛ-24'];
 const ASUD_TYPES = ['МЗЦ', 'ВОЛС', 'Нет связи'];
 const ADDITIONAL_SECTION_TYPES = ['Стрелки козырьковые','Стрелки плоские','ИС.1.п','ИС.2'];
@@ -840,8 +839,6 @@ function getDistrictFilteredObjects() {
   if (!filterValue || filterValue === '') return objects;
   return objects.filter(o => matchesDistrictFilter(o.district, filterValue));
 }
-function countObjectsWithController(type) { return getDistrictFilteredObjects().filter(o => getEquipmentStats(o).controllerTypes.includes(type)).length; }
-function countObjectsWithAsud(type) { return getDistrictFilteredObjects().filter(o => getEquipmentStats(o).asudTypes.includes(type)).length; }
 function getEquipCountBadgesForItem(o) {
   const badges = [];
   const eq = o.equipment || {};
@@ -998,13 +995,13 @@ function getCurrentMode(o) {
 }
 function isTimeInRange(current, start, end) { if (start === '00:00' && end === '00:00') return true; return start <= end ? (current >= start && current < end) : (current >= start || current < end); }
 
-// ✅ Построение select с группировкой по районам
+// ✅ Селект с группировкой по районам
 function updateDistrictOptions() {
   const current = districtFilterEl.value;
   let html = '<option value="">Все города</option>';
   for (const [region, cities] of Object.entries(DISTRICTS_MAP)) {
     html += `<optgroup label="📍 ${region}">`;
-    html += `<option value="region:${region}">🗂️ ${region}</option>`;
+    html += `<option value="region:${region}" ${current === 'region:'+region ? 'selected' : ''}>🗂️ ${region}</option>`;
     cities.forEach(city => {
       html += `<option value="${city}" ${city===current?'selected':''}>${city}</option>`;
     });
@@ -1014,6 +1011,7 @@ function updateDistrictOptions() {
   document.getElementById('districtsList').innerHTML = DISTRICTS_LIST.map(d => `<option value="${d}">`).join('');
 }
 
+// ✅ Natural sort: 1, 2, 3, ..., 99, 100, 101
 function naturalCompare(a, b) {
   const ax = [], bx = [];
   a.replace(/(\d+)|(\D+)/g, (_, $1, $2) => { ax.push([$1 ? parseInt($1) : Infinity, ($2 || '').toLowerCase()]); });
@@ -1206,6 +1204,7 @@ function startEditCycles(id) {
   });
 }
 
+// ✅ Заметки: видны всем, редактирует только админ
 function renderNotesSection(o) {
   const notes = (o.notes && Array.isArray(o.notes)) ? o.notes : [];
   const notesHtml = notes.length > 0 ? notes.map((note, idx) => {
@@ -1230,7 +1229,6 @@ function renderNotesSection(o) {
     </div>
   `;
 }
-
 async function addNote(objId) {
   if (!requireAdmin('Добавление заметки')) return;
   const o = objects.find(x => x.id === objId);
@@ -1240,17 +1238,11 @@ async function addNote(objId) {
   if (text === null) return;
   const trimmedText = text.trim();
   if (trimmedText === '') { alert('⚠️ Заметка не может быть пустой'); return; }
-  const newNote = {
-    text: trimmedText,
-    author: 'Админ',
-    date: new Date().toISOString()
-  };
-  o.notes.push(newNote);
+  o.notes.push({ text: trimmedText, author: 'Админ', date: new Date().toISOString() });
   await database.ref(`objects/${objId}/notes`).set(o.notes);
   showDetail(objId);
   renderList();
 }
-
 async function deleteNote(objId, noteIdx) {
   if (!requireAdmin('Удаление заметки')) return;
   const o = objects.find(x => x.id === objId);
@@ -1394,13 +1386,14 @@ async function exportToExcel() {
 
 function formatFileSize(bytes) { if (bytes === 0) return '0 Bytes'; const k = 1024, sizes = ['Bytes','KB','MB','GB'], i = Math.floor(Math.log(bytes)/Math.log(k)); return Math.round(bytes/Math.pow(k,i)*100)/100 + ' ' + sizes[i]; }
 async function handlePdfUploadByType(objId, type, event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
   adminAction('Загрузка PDF файла', async () => {
-    const input = event.target, file = input.files[0];
-    if (!file) return;
-    if (!file.name.toLowerCase().endsWith('.pdf')) { alert('⚠️ Выберите файл .pdf'); input.value=''; return; }
-    if (file.size > 50 * 1024 * 1024) { alert('❌ Файл слишком большой (макс. 50 МБ)'); input.value=''; return; }
+    if (!file.name.toLowerCase().endsWith('.pdf')) { alert('⚠️ Выберите файл .pdf'); return; }
+    if (file.size > 50 * 1024 * 1024) { alert('❌ Файл слишком большой (макс. 50 МБ)'); return; }
     const o = objects.find(x => x.id === objId);
-    if (!o) { alert('❌ Объект не найден'); input.value=''; return; }
+    if (!o) { alert('❌ Объект не найден'); return; }
     try {
       alert(`⏳ Загрузка "${file.name}" в облако...`);
       const storageRef = storage.ref(`pdfs/${objId}/${type}/${Date.now()}_${file.name}`);
@@ -1411,10 +1404,8 @@ async function handlePdfUploadByType(objId, type, event) {
       else if (type === 'executive') { if (!o.executiveSurvey) o.executiveSurvey = { pdfFiles: [] }; o.executiveSurvey.pdfFiles.push(pdfData); await database.ref(`objects/${objId}/executiveSurvey`).set(o.executiveSurvey); }
       else { if (!o.signalDiagram) o.signalDiagram = { pdfFiles: [] }; o.signalDiagram.pdfFiles.push(pdfData); await database.ref(`objects/${objId}/signalDiagram`).set(o.signalDiagram); }
       alert(`✅ Файл "${file.name}" загружен в облако!`);
-      input.value = '';
     } catch (err) { console.error('Ошибка загрузки:', err); alert('❌ Ошибка загрузки: ' + err.message); }
   });
-  event.target.value = '';
 }
 async function deletePdfByType(objId, type, pdfIdx) {
   adminAction('Удаление PDF файла', async () => {
@@ -1439,6 +1430,7 @@ async function deletePdfByType(objId, type, pdfIdx) {
 }
 async function viewPdf(objId, type, pdfIdx) { const o = objects.find(x => x.id === objId); if (!o) return; let pdf; if (type === 'phase') pdf = o.phaseDiagram?.pdfFiles?.[pdfIdx]; else if (type === 'executive') pdf = o.executiveSurvey?.pdfFiles?.[pdfIdx]; else pdf = o.signalDiagram?.pdfFiles?.[pdfIdx]; if (!pdf || !pdf.url) { alert('❌ Ссылка на файл не найдена'); return; } window.open(pdf.url, '_blank'); }
 async function downloadPdf(objId, type, pdfIdx) { const o = objects.find(x => x.id === objId); if (!o) return; let pdf; if (type === 'phase') pdf = o.phaseDiagram?.pdfFiles?.[pdfIdx]; else if (type === 'executive') pdf = o.executiveSurvey?.pdfFiles?.[pdfIdx]; else pdf = o.signalDiagram?.pdfFiles?.[pdfIdx]; if (!pdf || !pdf.url) { alert('❌ Ссылка на файл не найдена'); return; } try { const response = await fetch(pdf.url); if (!response.ok) throw new Error('Network response was not ok'); const blob = await response.blob(); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = pdf.name; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(url), 1000); } catch (err) { window.open(pdf.url, '_blank'); } }
+// ✅ PDF-секция: кнопка 🗑️ удаления видна только админу
 function renderPdfSection(pdfFiles, objId, type) {
   const pdfsHtml = (pdfFiles && pdfFiles.length > 0) ? pdfFiles.map((pdf, pdfIdx) => {
     const uploadDate = new Date(pdf.uploadedAt);
@@ -1525,13 +1517,12 @@ async function saveEquipment(id) { if (!requireAdmin('Сохранение об�
 async function startEditName(id) { adminAction('Редактирование названия', async () => { const o = objects.find(x => x.id === id); if (!o) return; const currentName = o.name || ''; const newName = prompt('Введите новое название объекта:', currentName); if (newName === null) return; const trimmedName = newName.trim(); if (trimmedName === '') { alert('⚠️ Название не может быть пустым'); return; } if (trimmedName === currentName) return; o.name = trimmedName; await database.ref(`objects/${id}/name`).set(o.name); showDetail(id); renderList(); updateMapMarkers(); }); }
 async function toggleStatus(id) { adminAction('Изменение статуса', async () => { const o = objects.find(x => x.id === id); if (!o) return; const phaseOrder = ['green', 'yellow', 'red']; const currentPhaseIdx = phaseOrder.indexOf(o.phase === 'off' ? 'red' : o.phase); const newPhase = phaseOrder[(currentPhaseIdx + 1) % phaseOrder.length]; const newStatus = getStatusByPhase(newPhase); const newStatusConfig = STATUS_CONFIG[newStatus]; if (!confirm(`Перевести объект "${o.name}" в статус "${newStatusConfig.label}"?`)) return; o.status = newStatus; o.phase = newPhase; await database.ref(`objects/${id}`).update({ status: o.status, phase: o.phase }); showDetail(id); renderList(); updateStats(); renderFilterPanel(); alert(`✅ Статус объекта изменён на "${newStatusConfig.label}"`); }); }
 
-// ✅ ОБНОВЛЕННАЯ ФУНКЦИЯ showDetail с копированием по клику и редактированием по карандашу
+// ✅ Карточка: клик по значению = копирование, клик по ✏️ = редактирование (только админ)
 function showDetail(id) {
   const o = objects.find(x => x.id === id);
   if (!o) return;
   currentId = id; editingPhaseDiagram = false;
   document.querySelectorAll('.item').forEach(el => el.classList.toggle('active', el.dataset.id === id));
-  const currentMode = getCurrentMode(o);
   const invNumber = o.inventoryNumber || 'Не задан';
   const passportNumber = o.passportNumber || 'Не задан';
   const coordsVal = o.coords || 'Не заданы';
@@ -1609,17 +1600,11 @@ function showDetail(id) {
   const mapButtonHtml = o.coords ? `<button class="btn-map-sm" onclick="navigateToObjectOnMap('${o.id}')" title="Показать объект на карте">📍 На карте</button>` : '';
   const regionInfo = region ? ` · <span class="badge" style="background:rgba(0, 188, 212, 0.2); color:#00bcd4; border:1px solid rgba(0, 188, 212, 0.4); padding:2px 8px; border-radius:10px; font-size:11px;">📍 ${region}</span>` : '';
   const notesSectionHtml = renderNotesSection(o);
-  
-  // ✅ Кнопки редактирования — только для админа, в той же строке что и значение
-  const editInvBtn = isAdmin() ? `<button class="edit-btn" onclick="startEditInventoryNumber('${o.id}')" title="Редактировать">✏️ Изменить</button>` : '';
-  const editPassBtn = isAdmin() ? `<button class="edit-btn" onclick="startEditPassportNumber('${o.id}')" title="Редактировать">✏️ Изменить</button>` : '';
-  const editCycleBtn = isAdmin() ? `<button class="edit-btn" onclick="startEditCycles('${o.id}')" title="Редактировать">✏️ Изменить</button>` : '';
-  const editStatusBtn = isAdmin() ? `<button class="edit-btn" onclick="toggleStatus('${o.id}')" title="Переключить статус">✏️ Изменить</button>` : '';
-  const editCoordsBtn = isAdmin() ? `<button class="edit-btn" onclick="startEditCoords('${o.id}')" title="Редактировать">✏️ Изменить</button>` : '';
-  
+  const pencil = (fn) => isAdmin() ? `<span class="pencil-btn" onclick="${fn}('${o.id}')" title="Редактировать">✏️</span>` : '';
+  const nameEdit = isAdmin() ? `<span onclick="startEditName('${o.id}')" title="Нажмите, чтобы изменить название" style="cursor:pointer;">${o.name} <span style="font-size:14px;opacity:0.6;">✏️</span></span>` : `<span>${o.name}</span>`;
   detailEl.innerHTML = `
     <h2>
-      <span onclick="startEditName('${o.id}')" title="Нажмите, чтобы изменить название" style="cursor:pointer;">${o.name} <span style="font-size:14px;opacity:0.6;">✏️</span></span>
+      ${nameEdit}
       ${mapButtonHtml}
     </h2>
     <div class="addr">${o.type || ''} · <span class="badge" style="background:rgba(255,255,255,0.1);padding:2px 8px;border-radius:10px;font-size:11px;">🏙️ ${o.district}</span>${regionInfo}</div>
@@ -1633,28 +1618,28 @@ function showDetail(id) {
         <div class="label">Инвентарный номер</div>
         <div class="value-row">
           <div class="copyable-value" data-copy-value="${invNumber}" onclick="copyToClipboard(this.dataset.copyValue, this)" title="Нажмите, чтобы скопировать"><span>${invNumber}</span></div>
-          ${editInvBtn}
+          ${pencil('startEditInventoryNumber')}
         </div>
       </div>
       <div class="info-card">
         <div class="label">Номер паспорта</div>
         <div class="value-row">
           <div class="copyable-value" data-copy-value="${passportNumber}" onclick="copyToClipboard(this.dataset.copyValue, this)" title="Нажмите, чтобы скопировать"><span>${passportNumber}</span></div>
-          ${editPassBtn}
+          ${pencil('startEditPassportNumber')}
         </div>
       </div>
       <div class="info-card">
         <div class="label">Длительность цикла</div>
         <div class="value-row">
           <div class="copyable-value" data-copy-value="${o.cycle || 0} сек" onclick="copyToClipboard(this.dataset.copyValue, this)" title="Нажмите, чтобы скопировать"><span>${renderCyclesDisplay(o)}</span></div>
-          ${editCycleBtn}
+          ${pencil('startEditCycles')}
         </div>
       </div>
       <div class="info-card">
         <div class="label">Статус</div>
         <div class="value-row">
           <div class="value" style="margin-top:0;"><span style="color:${statusConfig.color}">${statusConfig.label}</span></div>
-          ${editStatusBtn}
+          ${pencil('toggleStatus')}
         </div>
       </div>
       <div class="info-card">
@@ -1667,7 +1652,7 @@ function showDetail(id) {
         <div class="label">Координаты</div>
         <div class="value-row">
           <div class="copyable-value" data-copy-value="${coordsVal}" onclick="copyToClipboard(this.dataset.copyValue, this)" title="Нажмите, чтобы скопировать" style="font-size:14px;"><span>${coordsVal}</span></div>
-          ${editCoordsBtn}
+          ${pencil('startEditCoords')}
         </div>
       </div>
     </div>
@@ -1677,7 +1662,7 @@ function showDetail(id) {
         <div style="font-size:14px;color:#c0c4cb;margin-bottom:10px;">📅 Расписание режимов:</div>
         ${scheduleHtml}
       </div>
-      <button class="btn btn-sm" onclick="startEditModeSchedule('${o.id}')" style="margin-top:12px;">✏️ Редактировать режимы</button>
+      ${isAdmin() ? `<button class="btn btn-sm" onclick="startEditModeSchedule('${o.id}')" style="margin-top:12px;">✏️ Редактировать режимы</button>` : ''}
     </div>
     <div class="phase-section">
       <h3>🚦 Пофазный разъезд</h3>
@@ -1694,11 +1679,11 @@ function showDetail(id) {
     <div class="equipment-section">
       <h3>⚙️ Оборудование</h3>
       ${equipmentHtml}
-      <button class="btn btn-sm" onclick="startEditEquipment('${o.id}')" style="margin-top:12px;">✏️ Редактировать оборудование</button>
+      ${isAdmin() ? `<button class="btn btn-sm" onclick="startEditEquipment('${o.id}')" style="margin-top:12px;">✏️ Редактировать оборудование</button>` : ''}
     </div>
     ${notesSectionHtml}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
-      <button class="btn" onclick="simulateSwitch('${o.id}')">⚡ Переключить фазу</button>
+      ${isAdmin() ? `<button class="btn" onclick="simulateSwitch('${o.id}')">⚡ Переключить фазу</button>` : ''}
       ${isAdmin() ? `<button class="btn btn-danger" onclick="deleteObject('${o.id}')">🗑️ Удалить объект</button>` : ''}
     </div>
   `;
@@ -1722,9 +1707,7 @@ function renderEditModeSchedule(id) {
           ${Object.keys(MODE_NAMES).map(m=>`<option value="${m}" ${item.mode===m?'selected':''}>${MODE_NAMES[m]}</option>`).join('')}
         </select>
         <span class="time-display">Режим по вызову</span>
-        <button class="btn-icon danger" onclick="removeModeScheduleItem(${realIdx})" title="Удалить">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-        </button>
+        <button class="btn-icon danger" onclick="removeModeScheduleItem(${realIdx})" title="Удалить">✕</button>
       </div>`;
     }
     if (isRoundTheClock) {
@@ -1733,9 +1716,7 @@ function renderEditModeSchedule(id) {
           ${Object.keys(MODE_NAMES).map(m=>`<option value="${m}" ${item.mode===m?'selected':''}>${MODE_NAMES[m]}</option>`).join('')}
         </select>
         <span class="time-display">24/7 (всё время)</span>
-        <button class="btn-icon danger" onclick="removeModeScheduleItem(${realIdx})" title="Удалить">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-        </button>
+        <button class="btn-icon danger" onclick="removeModeScheduleItem(${realIdx})" title="Удалить">✕</button>
       </div>`;
     }
     return `<div class="mode-editor-row">
@@ -1744,9 +1725,7 @@ function renderEditModeSchedule(id) {
       </select>
       <input type="time" value="${item.start}" onchange="updateModeScheduleItem(${realIdx},'start',this.value)">
       <input type="time" value="${item.end}" onchange="updateModeScheduleItem(${realIdx},'end',this.value)">
-      <button class="btn-icon danger" onclick="removeModeScheduleItem(${realIdx})" title="Удалить">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-      </button>
+      <button class="btn-icon danger" onclick="removeModeScheduleItem(${realIdx})" title="Удалить">✕</button>
     </div>`;
   }).join('');
   const emptyMessage = filteredSchedule.length === 0 ? '<div style="color:#a0a4ab;font-size:15px;text-align:center;padding:20px;">Для этого типа дней расписание не задано. Нажмите "+ Добавить период" чтобы создать.</div>' : '';
@@ -1892,6 +1871,7 @@ passportSearchEl.addEventListener('input', function() {
   }
   renderList();
 });
+// ✅ Авто-сортировка: "Все города" = по названию, конкретный город = по паспорту
 districtFilterEl.addEventListener('change', function() {
   openList();
   updateStats();
