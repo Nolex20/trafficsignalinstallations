@@ -528,7 +528,7 @@ function updateAdminUI() {
 }
 function openLoginModal(actionName, actionFn) {
   pendingAction = { name: actionName, fn: actionFn };
-  document.getElementById('loginSubtitle').textContent = `Для действия "${actionName}" необходимо войти как администратор.`;
+  document.getElementById('loginSubtitle').textContent = 'Для действия "' + actionName + '" необходимо войти как администратор.';
   document.getElementById('loginError').classList.remove('show');
   document.getElementById('loginUsername').value = '';
   document.getElementById('loginPassword').value = '';
@@ -694,15 +694,15 @@ async function migrateOldObjects() {
   let migrated = false;
   for (const o of objects) {
     if (o.phase === 'off' || o.phase === 'red') {
-      if (o.status === 'disabled' || !o.status) { o.status = 'disabled'; o.phase = 'red'; await database.ref(`objects/${o.id}`).update({ status: 'disabled', phase: 'red' }); migrated = true; }
+      if (o.status === 'disabled' || !o.status) { o.status = 'disabled'; o.phase = 'red'; await database.ref('objects/' + o.id).update({ status: 'disabled', phase: 'red' }); migrated = true; }
     }
-    if (!o.status) { o.status = getStatusByPhase(o.phase || 'green'); await database.ref(`objects/${o.id}/status`).set(o.status); migrated = true; }
+    if (!o.status) { o.status = getStatusByPhase(o.phase || 'green'); await database.ref('objects/' + o.id + '/status').set(o.status); migrated = true; }
     if (o.modeSchedule && Array.isArray(o.modeSchedule)) {
       let scheduleChanged = false;
       o.modeSchedule.forEach(item => { if (item.cycle === undefined || item.cycle === null) { item.cycle = o.cycle || 60; scheduleChanged = true; } });
-      if (scheduleChanged) { await database.ref(`objects/${o.id}/modeSchedule`).set(o.modeSchedule); migrated = true; }
+      if (scheduleChanged) { await database.ref('objects/' + o.id + '/modeSchedule').set(o.modeSchedule); migrated = true; }
     }
-    if (!o.notes || !Array.isArray(o.notes)) { o.notes = []; await database.ref(`objects/${o.id}/notes`).set([]); migrated = true; }
+    if (!o.notes || !Array.isArray(o.notes)) { o.notes = []; await database.ref('objects/' + o.id + '/notes').set([]); migrated = true; }
   }
   return migrated;
 }
@@ -843,13 +843,13 @@ function getDistrictFilteredObjects() {
 function getEquipCountBadgesForItem(o) {
   const badges = [];
   const eq = o.equipment || {};
-  if (equipmentFilters.hasTvp) { const tvpTotal = (eq.tvp || []).reduce((s, item) => s + (item.count || 0), 0); if (tvpTotal > 0) badges.push(`<span class="equip-count-badge">🚶 ТВП: ${tvpTotal}</span>`); }
-  if (equipmentFilters.hasDetectors) { const detTotal = (eq.detectors || []).reduce((s, item) => s + (item.count || 0), 0); if (detTotal > 0) badges.push(`<span class="equip-count-badge">🔍 Дет.: ${detTotal}</span>`); }
-  if (equipmentFilters.hasSoundSignals && (eq.soundSignals || 0) > 0) { badges.push(`<span class="equip-count-badge">🔊 Звук: ${eq.soundSignals}</span>`); }
-  if (equipmentFilters.hasOldiSvet && (eq.oldiSvetPoles || 0) > 0) { badges.push(`<span class="equip-count-badge">💡 Олди: ${eq.oldiSvetPoles}</span>`); }
-  if (equipmentFilters.hasPoles) { const polesTotal = (eq.poles || []).reduce((s, item) => s + (item.count || 0), 0); if (polesTotal > 0) badges.push(`<span class="equip-count-badge">🏗️ Кол.: ${polesTotal}</span>`); }
-  if (equipmentFilters.hasArrows) { const arrowsTotal = (eq.additionalSections || []).filter(s => s.type && s.type.includes('Стрелки')).reduce((s, item) => s + (item.count || 0), 0); if (arrowsTotal > 0) badges.push(`<span class="equip-count-badge">➕ Стр.: ${arrowsTotal}</span>`); }
-  if (equipmentFilters.hasInfoSections) { const infoTotal = (eq.additionalSections || []).filter(s => s.type && s.type.includes('ИС')).reduce((s, item) => s + (item.count || 0), 0); if (infoTotal > 0) badges.push(`<span class="equip-count-badge">📋 Инф.: ${infoTotal}</span>`); }
+  if (equipmentFilters.hasTvp) { const tvpTotal = (eq.tvp || []).reduce((s, item) => s + (item.count || 0), 0); if (tvpTotal > 0) badges.push('<span class="equip-count-badge">🚶 ТВП: ' + tvpTotal + '</span>'); }
+  if (equipmentFilters.hasDetectors) { const detTotal = (eq.detectors || []).reduce((s, item) => s + (item.count || 0), 0); if (detTotal > 0) badges.push('<span class="equip-count-badge">🔍 Дет.: ' + detTotal + '</span>'); }
+  if (equipmentFilters.hasSoundSignals && (eq.soundSignals || 0) > 0) { badges.push('<span class="equip-count-badge">🔊 Звук: ' + eq.soundSignals + '</span>'); }
+  if (equipmentFilters.hasOldiSvet && (eq.oldiSvetPoles || 0) > 0) { badges.push('<span class="equip-count-badge">💡 Олди: ' + eq.oldiSvetPoles + '</span>'); }
+  if (equipmentFilters.hasPoles) { const polesTotal = (eq.poles || []).reduce((s, item) => s + (item.count || 0), 0); if (polesTotal > 0) badges.push('<span class="equip-count-badge">🏗️ Кол.: ' + polesTotal + '</span>'); }
+  if (equipmentFilters.hasArrows) { const arrowsTotal = (eq.additionalSections || []).filter(s => s.type && s.type.includes('Стрелки')).reduce((s, item) => s + (item.count || 0), 0); if (arrowsTotal > 0) badges.push('<span class="equip-count-badge">➕ Стр.: ' + arrowsTotal + '</span>'); }
+  if (equipmentFilters.hasInfoSections) { const infoTotal = (eq.additionalSections || []).filter(s => s.type && s.type.includes('ИС')).reduce((s, item) => s + (item.count || 0), 0); if (infoTotal > 0) badges.push('<span class="equip-count-badge">📋 Инф.: ' + infoTotal + '</span>'); }
   return badges.join('');
 }
 function renderFilterPanel() {
@@ -862,50 +862,47 @@ function renderFilterPanel() {
   const program2Count = baseObjects.filter(o => hasProgram2Mode(o)).length;
   const notesCount = isAdmin() ? baseObjects.filter(o => o.notes && Array.isArray(o.notes) && o.notes.length > 0).length : 0;
   let html = '';
-  html += `<div class="filter-section"><div class="filter-section-title">🎛️ Тип контроллера</div><div class="filter-checkbox-list">${controllerCounts.map(c => `<div class="filter-checkbox-item"><input type="checkbox" id="ctrl-${c.type}" ${equipmentFilters.controllers.includes(c.type)?'checked':''} onchange="toggleControllerFilter('${c.type}')"><label for="ctrl-${c.type}">${c.type}</label><span class="count-badge">${c.count}</span></div>`).join('')}</div></div>`;
-  html += `<div class="filter-section"><div class="filter-section-title">📡 Тип АСУД</div><div class="filter-checkbox-list">${asudCounts.map(a => `<div class="filter-checkbox-item"><input type="checkbox" id="asud-${a.type}" ${equipmentFilters.asud.includes(a.type)?'checked':''} onchange="toggleAsudFilter('${a.type}')"><label for="asud-${a.type}">${a.type}</label><span class="count-badge">${a.count}</span></div>`).join('')}</div></div>`;
+  html += '<div class="filter-section"><div class="filter-section-title">🎛️ Тип контроллера</div><div class="filter-checkbox-list">' + controllerCounts.map(c => '<div class="filter-checkbox-item"><input type="checkbox" id="ctrl-' + c.type + '" ' + (equipmentFilters.controllers.includes(c.type)?'checked':'') + ' onchange="toggleControllerFilter(\'' + c.type + '\')"><label for="ctrl-' + c.type + '">' + c.type + '</label><span class="count-badge">' + c.count + '</span></div>').join('') + '</div></div>';
+  html += '<div class="filter-section"><div class="filter-section-title">📡 Тип АСУД</div><div class="filter-checkbox-list">' + asudCounts.map(a => '<div class="filter-checkbox-item"><input type="checkbox" id="asud-' + a.type + '" ' + (equipmentFilters.asud.includes(a.type)?'checked':'') + ' onchange="toggleAsudFilter(\'' + a.type + '\')"><label for="asud-' + a.type + '">' + a.type + '</label><span class="count-badge">' + a.count + '</span></div>').join('') + '</div></div>';
   if (isAdmin()) {
-    html += `<div class="filter-section"><div class="filter-section-title">🚦 Фаза светофора (статус)</div><div class="filter-checkbox-list">
-      <div class="filter-checkbox-item"><input type="checkbox" id="phase-red" ${equipmentFilters.filterPhase.includes('red')?'checked':''} onchange="togglePhaseFilter('red')"><label for="phase-red" style="color:#e74c3c;">🔴 Красный (Отключён)</label><span class="count-badge">${phaseCounts.red}</span></div>
-      <div class="filter-checkbox-item"><input type="checkbox" id="phase-yellow" ${equipmentFilters.filterPhase.includes('yellow')?'checked':''} onchange="togglePhaseFilter('yellow')"><label for="phase-yellow" style="color:#f1c40f;">🟡 Жёлтый (В разработке)</label><span class="count-badge">${phaseCounts.yellow}</span></div>
-      <div class="filter-checkbox-item"><input type="checkbox" id="phase-green" ${equipmentFilters.filterPhase.includes('green')?'checked':''} onchange="togglePhaseFilter('green')"><label for="phase-green" style="color:#2ecc71;">🟢 Зелёный (Работает)</label><span class="count-badge">${phaseCounts.green}</span></div>
-    </div></div>`;
+    html += '<div class="filter-section"><div class="filter-section-title">🚦 Фаза светофора (статус)</div><div class="filter-checkbox-list">' +
+      '<div class="filter-checkbox-item"><input type="checkbox" id="phase-red" ' + (equipmentFilters.filterPhase.includes('red')?'checked':'') + ' onchange="togglePhaseFilter(\'red\')"><label for="phase-red" style="color:#e74c3c;">🔴 Красный (Отключён)</label><span class="count-badge">' + phaseCounts.red + '</span></div>' +
+      '<div class="filter-checkbox-item"><input type="checkbox" id="phase-yellow" ' + (equipmentFilters.filterPhase.includes('yellow')?'checked':'') + ' onchange="togglePhaseFilter(\'yellow\')"><label for="phase-yellow" style="color:#f1c40f;">🟡 Жёлтый (В разработке)</label><span class="count-badge">' + phaseCounts.yellow + '</span></div>' +
+      '<div class="filter-checkbox-item"><input type="checkbox" id="phase-green" ' + (equipmentFilters.filterPhase.includes('green')?'checked':'') + ' onchange="togglePhaseFilter(\'green\')"><label for="phase-green" style="color:#2ecc71;">🟢 Зелёный (Работает)</label><span class="count-badge">' + phaseCounts.green + '</span></div>' +
+      '</div></div>';
   }
-  html += `<div class="filter-section"><div class="filter-section-title">⚙️ Режим работы</div><div class="filter-checkbox-list">
-    <div class="filter-checkbox-item"><input type="checkbox" id="filter-round-the-clock" ${equipmentFilters.filterRoundTheClock?'checked':''} onchange="toggleRoundTheClockFilter()"><label for="filter-round-the-clock" style="color:#e67e22;">🟠 Круглосуточный режим</label><span class="count-badge">${roundTheClockCount}</span></div>
-    ${isAdmin() ? `<div class="filter-checkbox-item"><input type="checkbox" id="filter-program2" ${equipmentFilters.filterProgram2?'checked':''} onchange="toggleProgram2Filter()"><label for="filter-program2" style="color:#3498db;">🔵 Программа 2</label><span class="count-badge">${program2Count}</span></div>` : ''}
-  </div></div>`;
+  html += '<div class="filter-section"><div class="filter-section-title">⚙️ Режим работы</div><div class="filter-checkbox-list">' +
+    '<div class="filter-checkbox-item"><input type="checkbox" id="filter-round-the-clock" ' + (equipmentFilters.filterRoundTheClock?'checked':'') + ' onchange="toggleRoundTheClockFilter()"><label for="filter-round-the-clock" style="color:#e67e22;">🟠 Круглосуточный режим</label><span class="count-badge">' + roundTheClockCount + '</span></div>' +
+    (isAdmin() ? '<div class="filter-checkbox-item"><input type="checkbox" id="filter-program2" ' + (equipmentFilters.filterProgram2?'checked':'') + ' onchange="toggleProgram2Filter()"><label for="filter-program2" style="color:#3498db;">🔵 Программа 2</label><span class="count-badge">' + program2Count + '</span></div>' : '') +
+    '</div></div>';
   if (isAdmin()) {
-    html += `<div class="filter-section"><div class="filter-section-title">📝 Заметки/пометки</div>
-      <div style="display:flex;align-items:center;gap:8px;">
-        <label style="font-size:13px;color:#e4e6eb;min-width:180px;">📋 Наличие заметок:</label>
-        <select onchange="updateNotesFilter(this.value)" style="flex:1;padding:8px 10px;font-size:13px;">
-          <option value="all" ${equipmentFilters.filterHasNotes==='all'?'selected':''}>📋 Все объекты</option>
-          <option value="has" ${equipmentFilters.filterHasNotes==='has'?'selected':''}>✅ Есть заметки (${notesCount})</option>
-          <option value="not" ${equipmentFilters.filterHasNotes==='not'?'selected':''}>❌ Без заметок</option>
-        </select>
-      </div>
-    </div>`;
+    html += '<div class="filter-section"><div class="filter-section-title">📝 Заметки/пометки</div>' +
+      '<div style="display:flex;align-items:center;gap:8px;">' +
+      '<label style="font-size:13px;color:#e4e6eb;min-width:180px;">📋 Наличие заметок:</label>' +
+      '<select onchange="updateNotesFilter(this.value)" style="flex:1;padding:8px 10px;font-size:13px;">' +
+      '<option value="all" ' + (equipmentFilters.filterHasNotes==='all'?'selected':'') + '>📋 Все объекты</option>' +
+      '<option value="has" ' + (equipmentFilters.filterHasNotes==='has'?'selected':'') + '>✅ Есть заметки (' + notesCount + ')</option>' +
+      '<option value="not" ' + (equipmentFilters.filterHasNotes==='not'?'selected':'') + '>❌ Без заметок</option>' +
+      '</select></div></div>';
   }
-  html += `<div class="filter-section"><div class="filter-section-title">✅ Наличие оборудования</div><div class="filter-checkbox-list">
-    <div class="filter-checkbox-item"><input type="checkbox" id="has-tvp" ${equipmentFilters.hasTvp?'checked':''} onchange="toggleBooleanFilter('hasTvp')"><label for="has-tvp">🚶 ТВП</label></div>
-    <div class="filter-checkbox-item"><input type="checkbox" id="has-detectors" ${equipmentFilters.hasDetectors?'checked':''} onchange="toggleBooleanFilter('hasDetectors')"><label for="has-detectors">🔍 Детекторы транспорта</label></div>
-    <div class="filter-checkbox-item"><input type="checkbox" id="has-sound" ${equipmentFilters.hasSoundSignals?'checked':''} onchange="toggleBooleanFilter('hasSoundSignals')"><label for="has-sound">🔊 Звуковые сигнализаторы</label></div>
-    <div class="filter-checkbox-item"><input type="checkbox" id="has-oldi" ${equipmentFilters.hasOldiSvet?'checked':''} onchange="toggleBooleanFilter('hasOldiSvet')"><label for="has-oldi">💡 Колонки Олди-Свет</label></div>
-    <div class="filter-checkbox-item"><input type="checkbox" id="has-arrows" ${equipmentFilters.hasArrows?'checked':''} onchange="toggleBooleanFilter('hasArrows')"><label for="has-arrows">➕ Стрелки</label></div>
-    <div class="filter-checkbox-item"><input type="checkbox" id="has-info" ${equipmentFilters.hasInfoSections?'checked':''} onchange="toggleBooleanFilter('hasInfoSections')"><label for="has-info">📋 Информ. секции</label></div>
-    <div class="filter-checkbox-item"><input type="checkbox" id="has-poles" ${equipmentFilters.hasPoles?'checked':''} onchange="toggleBooleanFilter('hasPoles')"><label for="has-poles">🏗️ Колонки</label></div>
-  </div></div>`;
-  html += `<div class="filter-section"><div class="filter-section-title">📄 Наличие документов и данных</div>
-    <div style="display:flex;flex-direction:column;gap:8px;">
-      <div style="display:flex;align-items:center;gap:8px;"><label style="font-size:13px;color:#e4e6eb;min-width:180px;">📄 Инвентарный номер:</label><select onchange="updateDocFilter('filterInventory', this.value)" style="flex:1;padding:8px 10px;font-size:13px;"><option value="all" ${equipmentFilters.filterInventory==='all'?'selected':''}>📋 Все</option><option value="has" ${equipmentFilters.filterInventory==='has'?'selected':''}>✅ Есть</option><option value="not" ${equipmentFilters.filterInventory==='not'?'selected':''}>❌ Нет</option></select></div>
-      <div style="display:flex;align-items:center;gap:8px;"><label style="font-size:13px;color:#e4e6eb;min-width:180px;">🚦 Пофазный разъезд:</label><select onchange="updateDocFilter('filterPhaseDiagram', this.value)" style="flex:1;padding:8px 10px;font-size:13px;"><option value="all" ${equipmentFilters.filterPhaseDiagram==='all'?'selected':''}>📋 Все</option><option value="has" ${equipmentFilters.filterPhaseDiagram==='has'?'selected':''}>✅ Есть</option><option value="not" ${equipmentFilters.filterPhaseDiagram==='not'?'selected':''}>❌ Нет</option></select></div>
-      <div style="display:flex;align-items:center;gap:8px;"><label style="font-size:13px;color:#e4e6eb;min-width:180px;">📐 Исполнительная съемка:</label><select onchange="updateDocFilter('filterExecutiveSurvey', this.value)" style="flex:1;padding:8px 10px;font-size:13px;"><option value="all" ${equipmentFilters.filterExecutiveSurvey==='all'?'selected':''}>📋 Все</option><option value="has" ${equipmentFilters.filterExecutiveSurvey==='has'?'selected':''}>✅ Есть</option><option value="not" ${equipmentFilters.filterExecutiveSurvey==='not'?'selected':''}>❌ Нет</option></select></div>
-      <div style="display:flex;align-items:center;gap:8px;"><label style="font-size:13px;color:#e4e6eb;min-width:180px;">📊 Диаграмма регулирования:</label><select onchange="updateDocFilter('filterSignalDiagram', this.value)" style="flex:1;padding:8px 10px;font-size:13px;"><option value="all" ${equipmentFilters.filterSignalDiagram==='all'?'selected':''}>📋 Все</option><option value="has" ${equipmentFilters.filterSignalDiagram==='has'?'selected':''}>✅ Есть</option><option value="not" ${equipmentFilters.filterSignalDiagram==='not'?'selected':''}>❌ Нет</option></select></div>
-    </div>
-  </div>`;
-  html += `<div class="filter-section"><div class="filter-section-title">📅 Ввод в эксплуатацию</div><div class="filter-range-label">Период:</div><div class="filter-range-row"><input type="date" value="${equipmentFilters.commissioningFrom}" onchange="updateDateFilter('commissioningFrom', this.value)"><input type="date" value="${equipmentFilters.commissioningTo}" onchange="updateDateFilter('commissioningTo', this.value)"></div></div>`;
-  html += `<div class="filter-section"><div class="filter-section-title">🔨 Последняя реконструкция</div><div class="filter-range-label">Период:</div><div class="filter-range-row"><input type="date" value="${equipmentFilters.reconstructionFrom}" onchange="updateDateFilter('reconstructionFrom', this.value)"><input type="date" value="${equipmentFilters.reconstructionTo}" onchange="updateDateFilter('reconstructionTo', this.value)"></div></div>`;
+  html += '<div class="filter-section"><div class="filter-section-title">✅ Наличие оборудования</div><div class="filter-checkbox-list">' +
+    '<div class="filter-checkbox-item"><input type="checkbox" id="has-tvp" ' + (equipmentFilters.hasTvp?'checked':'') + ' onchange="toggleBooleanFilter(\'hasTvp\')"><label for="has-tvp">🚶 ТВП</label></div>' +
+    '<div class="filter-checkbox-item"><input type="checkbox" id="has-detectors" ' + (equipmentFilters.hasDetectors?'checked':'') + ' onchange="toggleBooleanFilter(\'hasDetectors\')"><label for="has-detectors">🔍 Детекторы транспорта</label></div>' +
+    '<div class="filter-checkbox-item"><input type="checkbox" id="has-sound" ' + (equipmentFilters.hasSoundSignals?'checked':'') + ' onchange="toggleBooleanFilter(\'hasSoundSignals\')"><label for="has-sound">🔊 Звуковые сигнализаторы</label></div>' +
+    '<div class="filter-checkbox-item"><input type="checkbox" id="has-oldi" ' + (equipmentFilters.hasOldiSvet?'checked':'') + ' onchange="toggleBooleanFilter(\'hasOldiSvet\')"><label for="has-oldi">💡 Колонки Олди-Свет</label></div>' +
+    '<div class="filter-checkbox-item"><input type="checkbox" id="has-arrows" ' + (equipmentFilters.hasArrows?'checked':'') + ' onchange="toggleBooleanFilter(\'hasArrows\')"><label for="has-arrows">➕ Стрелки</label></div>' +
+    '<div class="filter-checkbox-item"><input type="checkbox" id="has-info" ' + (equipmentFilters.hasInfoSections?'checked':'') + ' onchange="toggleBooleanFilter(\'hasInfoSections\')"><label for="has-info">📋 Информ. секции</label></div>' +
+    '<div class="filter-checkbox-item"><input type="checkbox" id="has-poles" ' + (equipmentFilters.hasPoles?'checked':'') + ' onchange="toggleBooleanFilter(\'hasPoles\')"><label for="has-poles">🏗️ Колонки</label></div>' +
+    '</div></div>';
+  html += '<div class="filter-section"><div class="filter-section-title">📄 Наличие документов и данных</div>' +
+    '<div style="display:flex;flex-direction:column;gap:8px;">' +
+    '<div style="display:flex;align-items:center;gap:8px;"><label style="font-size:13px;color:#e4e6eb;min-width:180px;">📄 Инвентарный номер:</label><select onchange="updateDocFilter(\'filterInventory\', this.value)" style="flex:1;padding:8px 10px;font-size:13px;"><option value="all" ' + (equipmentFilters.filterInventory==='all'?'selected':'') + '>📋 Все</option><option value="has" ' + (equipmentFilters.filterInventory==='has'?'selected':'') + '>✅ Есть</option><option value="not" ' + (equipmentFilters.filterInventory==='not'?'selected':'') + '>❌ Нет</option></select></div>' +
+    '<div style="display:flex;align-items:center;gap:8px;"><label style="font-size:13px;color:#e4e6eb;min-width:180px;">🚦 Пофазный разъезд:</label><select onchange="updateDocFilter(\'filterPhaseDiagram\', this.value)" style="flex:1;padding:8px 10px;font-size:13px;"><option value="all" ' + (equipmentFilters.filterPhaseDiagram==='all'?'selected':'') + '>📋 Все</option><option value="has" ' + (equipmentFilters.filterPhaseDiagram==='has'?'selected':'') + '>✅ Есть</option><option value="not" ' + (equipmentFilters.filterPhaseDiagram==='not'?'selected':'') + '>❌ Нет</option></select></div>' +
+    '<div style="display:flex;align-items:center;gap:8px;"><label style="font-size:13px;color:#e4e6eb;min-width:180px;">📐 Исполнительная съемка:</label><select onchange="updateDocFilter(\'filterExecutiveSurvey\', this.value)" style="flex:1;padding:8px 10px;font-size:13px;"><option value="all" ' + (equipmentFilters.filterExecutiveSurvey==='all'?'selected':'') + '>📋 Все</option><option value="has" ' + (equipmentFilters.filterExecutiveSurvey==='has'?'selected':'') + '>✅ Есть</option><option value="not" ' + (equipmentFilters.filterExecutiveSurvey==='not'?'selected':'') + '>❌ Нет</option></select></div>' +
+    '<div style="display:flex;align-items:center;gap:8px;"><label style="font-size:13px;color:#e4e6eb;min-width:180px;">📊 Диаграмма регулирования:</label><select onchange="updateDocFilter(\'filterSignalDiagram\', this.value)" style="flex:1;padding:8px 10px;font-size:13px;"><option value="all" ' + (equipmentFilters.filterSignalDiagram==='all'?'selected':'') + '>📋 Все</option><option value="has" ' + (equipmentFilters.filterSignalDiagram==='has'?'selected':'') + '>✅ Есть</option><option value="not" ' + (equipmentFilters.filterSignalDiagram==='not'?'selected':'') + '>❌ Нет</option></select></div>' +
+    '</div></div>';
+  html += '<div class="filter-section"><div class="filter-section-title">📅 Ввод в эксплуатацию</div><div class="filter-range-label">Период:</div><div class="filter-range-row"><input type="date" value="' + equipmentFilters.commissioningFrom + '" onchange="updateDateFilter(\'commissioningFrom\', this.value)"><input type="date" value="' + equipmentFilters.commissioningTo + '" onchange="updateDateFilter(\'commissioningTo\', this.value)"></div></div>';
+  html += '<div class="filter-section"><div class="filter-section-title">🔨 Последняя реконструкция</div><div class="filter-range-label">Период:</div><div class="filter-range-row"><input type="date" value="' + equipmentFilters.reconstructionFrom + '" onchange="updateDateFilter(\'reconstructionFrom\', this.value)"><input type="date" value="' + equipmentFilters.reconstructionTo + '" onchange="updateDateFilter(\'reconstructionTo\', this.value)"></div></div>';
   container.innerHTML = html;
   const activeCount = countActiveFilters();
   document.getElementById('activeFiltersCount').textContent = activeCount;
@@ -945,10 +942,10 @@ function updateMapMarkers() {
         const passportLabel = (obj.passportNumber || obj.id || '').substring(0, 10);
         const color = obj.status === 'active' ? 'green' : (obj.status === 'in_development' ? 'yellow' : 'red');
         const p = new ymaps.Placemark(coords, {
-          hintContent: `${obj.name} | Цикл: ${obj.cycle || 0} сек`,
+          hintContent: obj.name + ' | Цикл: ' + (obj.cycle || 0) + ' сек',
           iconContent: passportLabel,
-          balloonContent: `<div style="padding:10px;max-width:300px;font-size:14px;"><h4 style="font-size:16px;margin-bottom:8px;">${obj.name}</h4><p><b>Город:</b> ${obj.district}</p><p><b>Инв. номер:</b> ${obj.inventoryNumber||'—'}</p><p><b>№ паспорта:</b> ${obj.passportNumber||'—'}</p><p><b>Цикл:</b> ${obj.cycle || 0} сек</p><p><b>Статус:</b> <span style="color:${STATUS_CONFIG[obj.status]?.color || '#999'}">${STATUS_CONFIG[obj.status]?.label || 'Неизвестно'}</span></p><p style="margin-top:8px;color:#3498db;font-size:13px;">👉 Нажмите на метку для подробной информации</p></div>`
-        }, { preset: `islands#${color}Icon`, iconColor: color });
+          balloonContent: '<div style="padding:10px;max-width:300px;font-size:14px;"><h4 style="font-size:16px;margin-bottom:8px;">' + obj.name + '</h4><p><b>Город:</b> ' + obj.district + '</p><p><b>Инв. номер:</b> ' + (obj.inventoryNumber||'—') + '</p><p><b>№ паспорта:</b> ' + (obj.passportNumber||'—') + '</p><p><b>Цикл:</b> ' + (obj.cycle || 0) + ' сек</p><p><b>Статус:</b> <span style="color:' + (STATUS_CONFIG[obj.status]?.color || '#999') + '">' + (STATUS_CONFIG[obj.status]?.label || 'Неизвестно') + '</span></p><p style="margin-top:8px;color:#3498db;font-size:13px;">👉 Нажмите на метку для подробной информации</p></div>'
+        }, { preset: 'islands#' + color + 'Icon', iconColor: color });
         p.events.add('click', function (e) { p.balloon.close(); closeMap(); showDetail(obj.id); setTimeout(() => { detailEl.scrollTop = 0; }, 100); });
         myMap.geoObjects.add(p);
         objectPlacemarks.push(p);
@@ -979,7 +976,7 @@ function getCurrentMode(o) {
   const now = new Date();
   const day = now.getDay();
   const isWeekend = (day === 0 || day === 6);
-  const currentTime = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const currentTime = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
   for (const item of o.modeSchedule) {
     const dayType = item.dayType || 'all';
     let dayMatch = false;
@@ -1000,15 +997,15 @@ function updateDistrictOptions() {
   const current = districtFilterEl.value;
   let html = '<option value="">Все города</option>';
   for (const [region, cities] of Object.entries(DISTRICTS_MAP)) {
-    html += `<optgroup label="📍 ${region}">`;
-    html += `<option value="region:${region}" ${current === 'region:'+region ? 'selected' : ''}>🗂️ ${region}</option>`;
+    html += '<optgroup label="📍 ' + region + '">';
+    html += '<option value="region:' + region + '" ' + (current === 'region:'+region ? 'selected' : '') + '>🗂️ ' + region + '</option>';
     cities.forEach(city => {
-      html += `<option value="${city}" ${city===current?'selected':''}>${city}</option>`;
+      html += '<option value="' + city + '" ' + (city===current?'selected':'') + '>' + city + '</option>';
     });
-    html += `</optgroup>`;
+    html += '</optgroup>';
   }
   districtFilterEl.innerHTML = html;
-  document.getElementById('districtsList').innerHTML = DISTRICTS_LIST.map(d => `<option value="${d}">`).join('');
+  document.getElementById('districtsList').innerHTML = DISTRICTS_LIST.map(d => '<option value="' + d + '">').join('');
 }
 
 function naturalCompare(a, b) {
@@ -1086,68 +1083,68 @@ function renderList() {
   const filtered = getFilteredObjects();
   listEl.innerHTML = '';
   if (filtered.length === 0) { listEl.innerHTML = '<div class="empty">Ничего не найдено</div>'; sortInfoEl.textContent = 'Показано объектов: 0'; return; }
-  sortInfoEl.textContent = `Показано объектов: ${filtered.length} из ${objects.length}`;
+  sortInfoEl.textContent = 'Показано объектов: ' + filtered.length + ' из ' + objects.length;
   filtered.forEach(o => {
-    const invNum = o.inventoryNumber ? `<span style="color:#a0a4ab;">Инв: ${o.inventoryNumber}</span>` : '';
-    const passportNum = o.passportNumber ? `<span style="background:rgba(52, 152, 219, 0.2); color:#3498db; padding:2px 8px; border-radius:6px; font-size:12px; font-weight:600; margin-left:6px;">📄 ${o.passportNumber}</span>` : '';
+    const invNum = o.inventoryNumber ? '<span style="color:#a0a4ab;">Инв: ' + o.inventoryNumber + '</span>' : '';
+    const passportNum = o.passportNumber ? '<span style="background:rgba(52, 152, 219, 0.2); color:#3498db; padding:2px 8px; border-radius:6px; font-size:12px; font-weight:600; margin-left:6px;">📄 ' + o.passportNumber + '</span>' : '';
     const stats = getEquipmentStats(o);
-    const eqBadge = stats.totalEquipment > 0 ? `<span class="badge" style="background:rgba(255,255,255,0.1);">⚙️ ${stats.totalEquipment}</span>` : '';
+    const eqBadge = stats.totalEquipment > 0 ? '<span class="badge" style="background:rgba(255,255,255,0.1);">⚙️ ' + stats.totalEquipment + '</span>' : '';
     const statusConfig = STATUS_CONFIG[o.status] || STATUS_CONFIG.active;
     const equipBadges = getEquipCountBadgesForItem(o);
     const region = getRegionByCity(o.district) || '';
-    const regionBadge = region ? `<span class="badge" style="background:rgba(0, 188, 212, 0.2); color:#00bcd4; border:1px solid rgba(0, 188, 212, 0.4);">📍 ${region}</span>` : '';
-    const notesBadge = (o.notes && Array.isArray(o.notes) && o.notes.length > 0) ? `<span class="notes-badge" onclick="event.stopPropagation(); showDetail('${o.id}')" title="Открыть заметки">📝 ${o.notes.length}</span>` : '';
+    const regionBadge = region ? '<span class="badge" style="background:rgba(0, 188, 212, 0.2); color:#00bcd4; border:1px solid rgba(0, 188, 212, 0.4);">📍 ' + region + '</span>' : '';
+    const notesBadge = (o.notes && Array.isArray(o.notes) && o.notes.length > 0) ? '<span class="notes-badge" onclick="event.stopPropagation(); showDetail(\'' + o.id + '\')" title="Открыть заметки">📝 ' + o.notes.length + '</span>' : '';
     const div = document.createElement('div');
     div.className = 'item' + (o.id === currentId ? ' active' : '') + ((o.notes && o.notes.length > 0) ? ' has-notes' : '');
     div.dataset.id = o.id;
-    div.innerHTML = `<div class="item-title">${o.name}</div><div class="item-addr">${invNum}${passportNum}</div><div class="item-meta"><span class="light ${o.phase}"></span><span style="color:${statusConfig.color}">${statusConfig.label}</span><span class="badge">🏙️ ${o.district}</span>${regionBadge}${notesBadge}${eqBadge}${equipBadges}</div>`;
+    div.innerHTML = '<div class="item-title">' + o.name + '</div><div class="item-addr">' + invNum + passportNum + '</div><div class="item-meta"><span class="light ' + o.phase + '"></span><span style="color:' + statusConfig.color + '">' + statusConfig.label + '</span><span class="badge">🏙️ ' + o.district + '</span>' + regionBadge + notesBadge + eqBadge + equipBadges + '</div>';
     div.onclick = () => showDetail(o.id);
     listEl.appendChild(div);
   });
 }
 
-function formatDate(dateStr) { if (!dateStr || dateStr === '—') return '—'; const parts = dateStr.split('-'); if (parts.length === 3) { return `${parts[2]}.${parts[1]}.${parts[0]}`; } return dateStr; }
+function formatDate(dateStr) { if (!dateStr || dateStr === '—') return '—'; const parts = dateStr.split('-'); if (parts.length === 3) { return parts[2] + '.' + parts[1] + '.' + parts[0]; } return dateStr; }
 function formatDateTime(dateStr) {
   if (!dateStr) return '—';
   try {
     const d = new Date(dateStr);
-    return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    return String(d.getDate()).padStart(2,'0') + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + d.getFullYear() + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
   } catch(e) { return dateStr; }
 }
 function renderCyclesDisplay(o) {
   const currentMode = getCurrentMode(o);
   if (currentMode === 'on-demand' || currentMode === 'off') return '—';
-  if (!o.modeSchedule || !Array.isArray(o.modeSchedule) || o.modeSchedule.length === 0) return `${o.cycle || 0} сек`;
+  if (!o.modeSchedule || !Array.isArray(o.modeSchedule) || o.modeSchedule.length === 0) return (o.cycle || 0) + ' сек';
   const programCycles = {};
   o.modeSchedule.forEach(item => {
     if (['program1', 'program2', 'program3'].includes(item.mode) && item.cycle) programCycles[item.mode] = item.cycle;
   });
   const programs = Object.keys(programCycles);
-  if (programs.length === 0) return `${o.cycle || 0} сек`;
-  if (programs.length === 1) return `${programCycles[programs[0]]} сек`;
+  if (programs.length === 0) return (o.cycle || 0) + ' сек';
+  if (programs.length === 1) return programCycles[programs[0]] + ' сек';
   const cycles = Object.values(programCycles);
   const allSame = cycles.every(c => c === cycles[0]);
-  if (allSame) return `${cycles[0]} сек`;
+  if (allSame) return cycles[0] + ' сек';
   const parts = [];
   if (programCycles.program1 !== undefined) {
     const isActive = currentMode === 'program1';
     const bgStyle = isActive ? 'background: rgba(46, 204, 113, 0.15); border-left: 3px solid #2ecc71;' : '';
     const labelStyle = isActive ? 'color: #2ecc71; font-weight: 700;' : 'color: #e4e6eb;';
-    parts.push(`<div style="padding: 2px 8px; border-radius: 4px; ${bgStyle}; font-size: 13px;"><span style="${labelStyle}">П1: ${programCycles.program1} сек</span></div>`);
+    parts.push('<div style="padding: 2px 8px; border-radius: 4px; ' + bgStyle + '; font-size: 13px;"><span style="' + labelStyle + '">П1: ' + programCycles.program1 + ' сек</span></div>');
   }
   if (programCycles.program2 !== undefined) {
     const isActive = currentMode === 'program2';
     const bgStyle = isActive ? 'background: rgba(46, 204, 113, 0.15); border-left: 3px solid #2ecc71;' : '';
     const labelStyle = isActive ? 'color: #2ecc71; font-weight: 700;' : 'color: #e4e6eb;';
-    parts.push(`<div style="padding: 2px 8px; border-radius: 4px; ${bgStyle}; font-size: 13px;"><span style="${labelStyle}">П2: ${programCycles.program2} сек</span></div>`);
+    parts.push('<div style="padding: 2px 8px; border-radius: 4px; ' + bgStyle + '; font-size: 13px;"><span style="' + labelStyle + '">П2: ' + programCycles.program2 + ' сек</span></div>');
   }
   if (programCycles.program3 !== undefined) {
     const isActive = currentMode === 'program3';
     const bgStyle = isActive ? 'background: rgba(46, 204, 113, 0.15); border-left: 3px solid #2ecc71;' : '';
     const labelStyle = isActive ? 'color: #2ecc71; font-weight: 700;' : 'color: #e4e6eb;';
-    parts.push(`<div style="padding: 2px 8px; border-radius: 4px; ${bgStyle}; font-size: 13px;"><span style="${labelStyle}">П3: ${programCycles.program3} сек</span></div>`);
+    parts.push('<div style="padding: 2px 8px; border-radius: 4px; ' + bgStyle + '; font-size: 13px;"><span style="' + labelStyle + '">П3: ' + programCycles.program3 + ' сек</span></div>');
   }
-  return `<div style="display: flex; flex-direction: column; gap: 2px;">${parts.join('')}</div>`;
+  return '<div style="display: flex; flex-direction: column; gap: 2px;">' + parts.join('') + '</div>';
 }
 function startEditCycles(id) {
   adminAction('Редактирование длительности циклов', async () => {
@@ -1197,7 +1194,7 @@ function startEditCycles(id) {
       });
     }
     o.cycle = p1Val;
-    await database.ref(`objects/${id}`).update({ cycle: o.cycle, modeSchedule: o.modeSchedule });
+    await database.ref('objects/' + id).update({ cycle: o.cycle, modeSchedule: o.modeSchedule });
     showDetail(id);
     renderList();
   });
@@ -1209,23 +1206,11 @@ function renderNotesSection(o) {
     const dateStr = formatDateTime(note.date);
     const author = note.author || 'Админ';
     const escapedText = note.text.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
-    const deleteBtn = isAdmin() ? `<button class="note-delete" onclick="deleteNote('${o.id}', ${idx})" title="Удалить заметку">🗑️ Удалить</button>` : '';
-    return `<div class="note-item">
-      <div class="note-text">${escapedText}</div>
-      <div class="note-meta">
-        <span>👤 ${author} · ${dateStr}</span>
-        ${deleteBtn}
-      </div>
-    </div>`;
+    const deleteBtn = isAdmin() ? '<button class="note-delete" onclick="deleteNote(\'' + o.id + '\', ' + idx + ')" title="Удалить заметку">🗑️ Удалить</button>' : '';
+    return '<div class="note-item"><div class="note-text">' + escapedText + '</div><div class="note-meta"><span>👤 ' + author + ' · ' + dateStr + '</span>' + deleteBtn + '</div></div>';
   }).join('') : '<div class="notes-empty">📝 Заметок пока нет.</div>';
-  const addBtn = isAdmin() ? `<button class="btn-notes" onclick="addNote('${o.id}')" style="margin-top:12px;">➕ Добавить заметку</button>` : '';
-  return `
-    <div class="notes-section">
-      <h3>📝 Заметки / пометки (${notes.length})</h3>
-      <div class="notes-list">${notesHtml}</div>
-      ${addBtn}
-    </div>
-  `;
+  const addBtn = isAdmin() ? '<button class="btn-notes" onclick="addNote(\'' + o.id + '\')" style="margin-top:12px;">➕ Добавить заметку</button>' : '';
+  return '<div class="notes-section"><h3>📝 Заметки / пометки (' + notes.length + ')</h3><div class="notes-list">' + notesHtml + '</div>' + addBtn + '</div>';
 }
 async function addNote(objId) {
   if (!requireAdmin('Добавление заметки')) return;
@@ -1237,7 +1222,7 @@ async function addNote(objId) {
   const trimmedText = text.trim();
   if (trimmedText === '') { alert('⚠️ Заметка не может быть пустой'); return; }
   o.notes.push({ text: trimmedText, author: 'Админ', date: new Date().toISOString() });
-  await database.ref(`objects/${objId}/notes`).set(o.notes);
+  await database.ref('objects/' + objId + '/notes').set(o.notes);
   showDetail(objId);
   renderList();
 }
@@ -1247,9 +1232,9 @@ async function deleteNote(objId, noteIdx) {
   if (!o) return;
   if (!o.notes || !Array.isArray(o.notes) || !o.notes[noteIdx]) return;
   const noteText = o.notes[noteIdx].text;
-  if (!confirm(`Удалить заметку?\n\n"${noteText.substring(0, 100)}${noteText.length > 100 ? '...' : ''}"`)) return;
+  if (!confirm('Удалить заметку?\n\n"' + noteText.substring(0, 100) + (noteText.length > 100 ? '...' : '') + '"')) return;
   o.notes.splice(noteIdx, 1);
-  await database.ref(`objects/${objId}/notes`).set(o.notes);
+  await database.ref('objects/' + objId + '/notes').set(o.notes);
   showDetail(objId);
   renderList();
 }
@@ -1295,7 +1280,9 @@ async function exportToExcel() {
     ];
     const totalCols = columnsDef.length;
     for (let c = 1; c <= totalCols; c++) {
-      worksheet.getColumn(c).width = columnsDef[c - 1].width;
+      const col = worksheet.getColumn(c);
+      col.width = columnsDef[c - 1].width;
+      col.key = columnsDef[c - 1].key;
     }
 
     const headerStyle = {
@@ -1329,15 +1316,43 @@ async function exportToExcel() {
     exportObjects.forEach(o => {
       const eq = o.equipment || {};
       const tl = eq.trafficLights || {};
-      const controllers = (eq.controllers || []).map(c => `${c.type}: ${c.count} шт.`).join('; ') || '—';
-      const asud = (eq.asud || []).map(a => `${a.type}: ${a.count} шт.`).join('; ') || '—';
-      const addSections = (eq.additionalSections || []).map(s => `${s.type}: ${s.count} шт.`).join('; ') || '—';
-      const tvp = (eq.tvp || []).map(t => `${t.type}: ${t.count} шт.`).join('; ') || '—';
-      const detectors = (eq.detectors || []).map(d => `${d.type}: ${d.count} шт.`).join('; ') || '—';
+      const controllers = (eq.controllers || []).map(c => c.type + ': ' + c.count + ' шт.').join('; ') || '—';
+      const asud = (eq.asud || []).map(a => a.type + ': ' + a.count + ' шт.').join('; ') || '—';
+      const addSections = (eq.additionalSections || []).map(s => s.type + ': ' + s.count + ' шт.').join('; ') || '—';
+      const tvp = (eq.tvp || []).map(t => t.type + ': ' + t.count + ' шт.').join('; ') || '—';
+      const detectors = (eq.detectors || []).map(d => d.type + ': ' + d.count + ' шт.').join('; ') || '—';
       const polesMap = {};
       (eq.poles || []).forEach(p => { polesMap[p.type] = p.count || 0; });
       const notesCount = (o.notes && Array.isArray(o.notes)) ? o.notes.length : 0;
-      worksheet.addRow({ name: o.name, district: o.district, status: STATUS_CONFIG[o.status]?.label || o.status, inventory: o.inventoryNumber || '—', passport: o.passportNumber || '—', cycle: o.cycle || 0, notesCount: notesCount, controller: controllers, asud: asud, tlTransport: tl.transport || 0, tlBicycle: tl.bicycle || 0, tlPedestrian: tl.pedestrian || 0, tlPedCountdown: tl.pedestrianCountdown || 0, addSections: addSections, tvp: tvp, sound: eq.soundSignals || 0, poleTransGalv: polesMap['Транспортные оцинкованные'] || 0, poleTrans6m: polesMap['Транспортная для камер высотой 6м'] || 0, poleTransNon: polesMap['Транспортные не оцинкованные'] || 0, polePedGalv: polesMap['Пешеходные оцинкованные'] || 0, polePed6m: polesMap['Пешеходная для камер высотой 6м'] || 0, polePedNon: polesMap['Пешеходные не оцинкованные'] || 0, poleStandalone: polesMap['Для камер высотой 6м отдельностоящие'] || 0, detectors: detectors, oldiSvet: eq.oldiSvetPoles || 0, commissioning: formatDate(eq.commissioningDate), reconstruction: formatDate(eq.reconstructionDate) });
+      worksheet.addRow({ 
+        name: o.name, 
+        district: o.district, 
+        status: STATUS_CONFIG[o.status]?.label || o.status, 
+        inventory: o.inventoryNumber || '—', 
+        passport: o.passportNumber || '—', 
+        cycle: o.cycle || 0, 
+        notesCount: notesCount, 
+        controller: controllers, 
+        asud: asud, 
+        tlTransport: tl.transport || 0, 
+        tlBicycle: tl.bicycle || 0, 
+        tlPedestrian: tl.pedestrian || 0, 
+        tlPedCountdown: tl.pedestrianCountdown || 0, 
+        addSections: addSections, 
+        tvp: tvp, 
+        sound: eq.soundSignals || 0, 
+        poleTransGalv: polesMap['Транспортные оцинкованные'] || 0, 
+        poleTrans6m: polesMap['Транспортная для камер высотой 6м'] || 0, 
+        poleTransNon: polesMap['Транспортные не оцинкованные'] || 0, 
+        polePedGalv: polesMap['Пешеходные оцинкованные'] || 0, 
+        polePed6m: polesMap['Пешеходная для камер высотой 6м'] || 0, 
+        polePedNon: polesMap['Пешеходные не оцинкованные'] || 0, 
+        poleStandalone: polesMap['Для камер высотой 6м отдельностоящие'] || 0, 
+        detectors: detectors, 
+        oldiSvet: eq.oldiSvetPoles || 0, 
+        commissioning: formatDate(eq.commissioningDate), 
+        reconstruction: formatDate(eq.reconstructionDate) 
+      });
     });
 
     const dataStartRow = 3;
@@ -1368,13 +1383,13 @@ async function exportToExcel() {
     const passportVal = passportSearchEl.value.trim();
     const districtVal = districtFilterEl.value;
     let suffix = '';
-    if (searchVal) suffix += `_название-${searchVal.replace(/\s+/g, '_')}`;
-    if (passportVal) suffix += `_паспорт-${passportVal.replace(/\s+/g, '_')}`;
-    if (districtVal) suffix += `_город-${districtVal.replace(/\s+/g, '_').replace('region:','')}`;
-    if (activeCount > 0) suffix += `_фильтры-${activeCount}`;
-    const fileName = `Реестр_светофорных_объектов_${today}${suffix}.xlsx`;
+    if (searchVal) suffix += '_название-' + searchVal.replace(/\s+/g, '_');
+    if (passportVal) suffix += '_паспорт-' + passportVal.replace(/\s+/g, '_');
+    if (districtVal) suffix += '_город-' + districtVal.replace(/\s+/g, '_').replace('region:','');
+    if (activeCount > 0) suffix += '_фильтры-' + activeCount;
+    const fileName = 'Реестр_светофорных_объектов_' + today + suffix + '.xlsx';
     saveAs(blob, fileName);
-    if (exportObjects.length < objects.length) { alert(`✅ Экспортировано ${exportObjects.length} из ${objects.length} объектов (с учётом фильтров)`); }
+    if (exportObjects.length < objects.length) { alert('✅ Экспортировано ' + exportObjects.length + ' из ' + objects.length + ' объектов (с учётом фильтров)'); }
   } catch (err) { console.error('Ошибка экспорта:', err); alert('❌ Ошибка при формировании Excel: ' + err.message); } finally { btn.textContent = originalText; btn.disabled = false; }
 }
 
@@ -1389,15 +1404,15 @@ async function handlePdfUploadByType(objId, type, event) {
     const o = objects.find(x => x.id === objId);
     if (!o) { alert('❌ Объект не найден'); return; }
     try {
-      alert(`⏳ Загрузка "${file.name}" в облако...`);
-      const storageRef = storage.ref(`pdfs/${objId}/${type}/${Date.now()}_${file.name}`);
+      alert('⏳ Загрузка "' + file.name + '" в облако...');
+      const storageRef = storage.ref('pdfs/' + objId + '/' + type + '/' + Date.now() + '_' + file.name);
       const snapshot = await storageRef.put(file);
       const downloadURL = await snapshot.ref.getDownloadURL();
       const pdfData = { name: file.name, url: downloadURL, size: file.size, uploadedAt: new Date().toISOString() };
-      if (type === 'phase') { if (!o.phaseDiagram) o.phaseDiagram = { pdfFiles: [] }; o.phaseDiagram.pdfFiles.push(pdfData); await database.ref(`objects/${objId}/phaseDiagram`).set(o.phaseDiagram); }
-      else if (type === 'executive') { if (!o.executiveSurvey) o.executiveSurvey = { pdfFiles: [] }; o.executiveSurvey.pdfFiles.push(pdfData); await database.ref(`objects/${objId}/executiveSurvey`).set(o.executiveSurvey); }
-      else { if (!o.signalDiagram) o.signalDiagram = { pdfFiles: [] }; o.signalDiagram.pdfFiles.push(pdfData); await database.ref(`objects/${objId}/signalDiagram`).set(o.signalDiagram); }
-      alert(`✅ Файл "${file.name}" загружен в облако!`);
+      if (type === 'phase') { if (!o.phaseDiagram) o.phaseDiagram = { pdfFiles: [] }; o.phaseDiagram.pdfFiles.push(pdfData); await database.ref('objects/' + objId + '/phaseDiagram').set(o.phaseDiagram); }
+      else if (type === 'executive') { if (!o.executiveSurvey) o.executiveSurvey = { pdfFiles: [] }; o.executiveSurvey.pdfFiles.push(pdfData); await database.ref('objects/' + objId + '/executiveSurvey').set(o.executiveSurvey); }
+      else { if (!o.signalDiagram) o.signalDiagram = { pdfFiles: [] }; o.signalDiagram.pdfFiles.push(pdfData); await database.ref('objects/' + objId + '/signalDiagram').set(o.signalDiagram); }
+      alert('✅ Файл "' + file.name + '" загружен в облако!');
     } catch (err) { console.error('Ошибка загрузки:', err); alert('❌ Ошибка загрузки: ' + err.message); }
   });
 }
@@ -1411,13 +1426,13 @@ async function deletePdfByType(objId, type, pdfIdx) {
     else targetArray = o.signalDiagram?.pdfFiles;
     if (!targetArray || !targetArray[pdfIdx]) return;
     const pdf = targetArray[pdfIdx];
-    if (!confirm(`Удалить "${pdf.name}" из облака?`)) return;
+    if (!confirm('Удалить "' + pdf.name + '" из облака?')) return;
     try {
       if (pdf.url) { const fileRef = storage.refFromURL(pdf.url); await fileRef.delete(); }
       targetArray.splice(pdfIdx, 1);
-      if (type === 'phase') await database.ref(`objects/${objId}/phaseDiagram`).set(o.phaseDiagram);
-      else if (type === 'executive') await database.ref(`objects/${objId}/executiveSurvey`).set(o.executiveSurvey);
-      else await database.ref(`objects/${objId}/signalDiagram`).set(o.signalDiagram);
+      if (type === 'phase') await database.ref('objects/' + objId + '/phaseDiagram').set(o.phaseDiagram);
+      else if (type === 'executive') await database.ref('objects/' + objId + '/executiveSurvey').set(o.executiveSurvey);
+      else await database.ref('objects/' + objId + '/signalDiagram').set(o.signalDiagram);
       showDetail(objId);
     } catch (err) { console.error('Ошибка удаления:', err); alert('❌ Ошибка удаления: ' + err.message); }
   });
@@ -1427,21 +1442,21 @@ async function downloadPdf(objId, type, pdfIdx) { const o = objects.find(x => x.
 function renderPdfSection(pdfFiles, objId, type) {
   const pdfsHtml = (pdfFiles && pdfFiles.length > 0) ? pdfFiles.map((pdf, pdfIdx) => {
     const uploadDate = new Date(pdf.uploadedAt);
-    const formattedDate = `${String(uploadDate.getDate()).padStart(2,'0')}.${String(uploadDate.getMonth()+1).padStart(2,'0')}.${uploadDate.getFullYear()}`;
-    return `<div class="pdf-item"><div class="pdf-icon">📄</div><div class="pdf-info"><div class="pdf-name">${pdf.name}</div><div class="pdf-meta">${formatFileSize(pdf.size)} · ${formattedDate}</div></div><div class="pdf-actions"><button class="pdf-btn" onclick="viewPdf('${objId}','${type}',${pdfIdx})" title="Открыть">👁️</button><button class="pdf-btn" onclick="downloadPdf('${objId}','${type}',${pdfIdx})" title="Скачать">⬇️</button>${isAdmin() ? `<button class="pdf-btn danger" onclick="deletePdfByType('${objId}','${type}',${pdfIdx})" title="Удалить">🗑️</button>` : ''}</div></div>`;
+    const formattedDate = String(uploadDate.getDate()).padStart(2,'0') + '.' + String(uploadDate.getMonth()+1).padStart(2,'0') + '.' + uploadDate.getFullYear();
+    return '<div class="pdf-item"><div class="pdf-icon">📄</div><div class="pdf-info"><div class="pdf-name">' + pdf.name + '</div><div class="pdf-meta">' + formatFileSize(pdf.size) + ' · ' + formattedDate + '</div></div><div class="pdf-actions"><button class="pdf-btn" onclick="viewPdf(\'' + objId + '\',\'' + type + '\',' + pdfIdx + ')" title="Открыть">👁️</button><button class="pdf-btn" onclick="downloadPdf(\'' + objId + '\',\'' + type + '\',' + pdfIdx + ')" title="Скачать">⬇️</button>' + (isAdmin() ? '<button class="pdf-btn danger" onclick="deletePdfByType(\'' + objId + '\',\'' + type + '\',' + pdfIdx + ')" title="Удалить">🗑️</button>' : '') + '</div></div>';
   }).join('') : '<div style="color:#a0a4ab;font-size:14px;text-align:center;padding:14px;">PDF файлы не загружены</div>';
-  const uploadBtn = isAdmin() ? `<div class="upload-pdf-btn" onclick="document.getElementById('upload-${objId}-${type}').click()"><input type="file" id="upload-${objId}-${type}" accept=".pdf,application/pdf" onchange="handlePdfUploadByType('${objId}','${type}', event)">📎 Загрузить PDF (до 50 МБ)</div>` : '';
-  return `<div class="pdf-list">${pdfsHtml}</div>${uploadBtn}`;
+  const uploadBtn = isAdmin() ? '<div class="upload-pdf-btn" onclick="document.getElementById(\'upload-' + objId + '-' + type + '\').click()"><input type="file" id="upload-' + objId + '-' + type + '" accept=".pdf,application/pdf" onchange="handlePdfUploadByType(\'' + objId + '\',\'' + type + '\', event)">📎 Загрузить PDF (до 50 МБ)</div>' : '';
+  return '<div class="pdf-list">' + pdfsHtml + '</div>' + uploadBtn;
 }
 function renderEquipmentView(equip) {
   if (!equip) return '<div style="color:#a0a4ab;font-size:14px;text-align:center;padding:14px;">Оборудование не указано</div>';
   const eq = equip;
-  const eqRow = (name, count) => `<div class="equipment-row"><span class="eq-name">${name}</span><span class="eq-count ${count===0?'zero':''}">${count} шт.</span></div>`;
-  const dateRow = (label, value) => `<div class="equipment-date-row"><span class="eq-label">${label}</span><span class="eq-value">${value ? value.split('-').reverse().join('.') : '—'}</span></div>`;
+  const eqRow = (name, count) => '<div class="equipment-row"><span class="eq-name">' + name + '</span><span class="eq-count ' + (count===0?'zero':'') + '">' + count + ' шт.</span></div>';
+  const dateRow = (label, value) => '<div class="equipment-date-row"><span class="eq-label">' + label + '</span><span class="eq-value">' + (value ? value.split('-').reverse().join('.') : '—') + '</span></div>';
   const controllersHtml = eq.controllers && eq.controllers.length > 0 ? eq.controllers.map(c => eqRow(c.type, c.count)).join('') : '<div class="equipment-row"><span class="eq-name" style="color:#666">Не указаны</span></div>';
   const asudHtml = eq.asud && eq.asud.length > 0 ? eq.asud.map(a => eqRow(a.type, a.count)).join('') : '<div class="equipment-row"><span class="eq-name" style="color:#666">Не указан</span></div>';
   const tlTotal = (eq.trafficLights?.transport||0) + (eq.trafficLights?.bicycle||0) + (eq.trafficLights?.pedestrian||0) + (eq.trafficLights?.pedestrianCountdown||0);
-  const trafficLightsHtml = `${eqRow('Транспортные', eq.trafficLights?.transport||0)}${eqRow('Транспортные (велосипедный)', eq.trafficLights?.bicycle||0)}${eqRow('Пешеходные', eq.trafficLights?.pedestrian||0)}${eqRow('Пешеходные с отсчётом времени', eq.trafficLights?.pedestrianCountdown||0)}<div class="equipment-row" style="border-top:1px solid rgba(241, 196, 15, 0.3);padding-top:8px;margin-top:4px;"><span class="eq-name" style="font-weight:600;color:#f1c40f;">Итого</span><span class="eq-count" style="color:#f1c40f;">${tlTotal} шт.</span></div>`;
+  const trafficLightsHtml = eqRow('Транспортные', eq.trafficLights?.transport||0) + eqRow('Транспортные (велосипедный)', eq.trafficLights?.bicycle||0) + eqRow('Пешеходные', eq.trafficLights?.pedestrian||0) + eqRow('Пешеходные с отсчётом времени', eq.trafficLights?.pedestrianCountdown||0) + '<div class="equipment-row" style="border-top:1px solid rgba(241, 196, 15, 0.3);padding-top:8px;margin-top:4px;"><span class="eq-name" style="font-weight:600;color:#f1c40f;">Итого</span><span class="eq-count" style="color:#f1c40f;">' + tlTotal + ' шт.</span></div>';
   const addSec = eq.additionalSections || [];
   const arrows = addSec.filter(s => s.type && s.type.includes('Стрелки'));
   const infoSec = addSec.filter(s => s.type && s.type.includes('ИС'));
@@ -1452,10 +1467,10 @@ function renderEquipmentView(equip) {
   if (arrows.length > 0) { addSecHtml += '<div class="eq-section-title">Стрелки</div>'; arrows.forEach(s => addSecHtml += eqRow(s.type, s.count)); }
   if (infoSec.length > 0) { addSecHtml += '<div class="eq-section-title">Информационные</div>'; infoSec.forEach(s => addSecHtml += eqRow(s.type, s.count)); }
   if (addSec.length === 0) addSecHtml = '<div class="equipment-row"><span class="eq-name" style="color:#666">Не указаны</span></div>';
-  else addSecHtml += `<div class="equipment-row" style="border-top:1px solid rgba(241, 196, 15, 0.3);padding-top:8px;margin-top:4px;"><span class="eq-name" style="font-weight:600;color:#f1c40f;">Итого</span><span class="eq-count" style="color:#f1c40f;">${addSecTotal} шт.</span></div>`;
+  else addSecHtml += '<div class="equipment-row" style="border-top:1px solid rgba(241, 196, 15, 0.3);padding-top:8px;margin-top:4px;"><span class="eq-name" style="font-weight:600;color:#f1c40f;">Итого</span><span class="eq-count" style="color:#f1c40f;">' + addSecTotal + ' шт.</span></div>';
   const tvp = eq.tvp || [];
   const tvpTotal = tvp.reduce((s,i) => s + (i.count||0), 0);
-  const tvpHtml = tvp.length > 0 ? tvp.map(s => eqRow(s.type, s.count)).join('') + `<div class="equipment-row" style="border-top:1px solid rgba(241, 196, 15, 0.3);padding-top:8px;margin-top:4px;"><span class="eq-name" style="font-weight:600;color:#f1c40f;">Итого</span><span class="eq-count" style="color:#f1c40f;">${tvpTotal} шт.</span></div>` : '<div class="equipment-row"><span class="eq-name" style="color:#666">Не указаны</span></div>';
+  const tvpHtml = tvp.length > 0 ? tvp.map(s => eqRow(s.type, s.count)).join('') + '<div class="equipment-row" style="border-top:1px solid rgba(241, 196, 15, 0.3);padding-top:8px;margin-top:4px;"><span class="eq-name" style="font-weight:600;color:#f1c40f;">Итого</span><span class="eq-count" style="color:#f1c40f;">' + tvpTotal + ' шт.</span></div>' : '<div class="equipment-row"><span class="eq-name" style="color:#666">Не указаны</span></div>';
   const poles = eq.poles || [];
   const transPoles = poles.filter(s => s.type && (s.type.includes('Транспортн') || s.type.includes('транспортн')));
   const pedPoles = poles.filter(s => s.type && (s.type.includes('Пешеходн') || s.type.includes('пешеходн')));
@@ -1469,21 +1484,21 @@ function renderEquipmentView(equip) {
   if (pedPoles.length > 0) { polesHtml += '<div class="eq-section-title">ПЕШЕХОДНЫЕ</div>'; pedPoles.forEach(s => polesHtml += eqRow(s.type, s.count)); }
   if (standalonePoles.length > 0) { polesHtml += '<div class="eq-section-title">ОТДЕЛЬНОСТОЯЩИЕ</div>'; standalonePoles.forEach(s => polesHtml += eqRow(s.type, s.count)); }
   if (poles.length === 0) polesHtml = '<div class="equipment-row"><span class="eq-name" style="color:#666">Не указаны</span></div>';
-  else polesHtml += `<div class="equipment-row" style="border-top:1px solid rgba(241, 196, 15, 0.3);padding-top:8px;margin-top:4px;"><span class="eq-name" style="font-weight:600;color:#f1c40f;">Итого</span><span class="eq-count" style="color:#f1c40f;">${polesTotal} шт.</span></div>`;
+  else polesHtml += '<div class="equipment-row" style="border-top:1px solid rgba(241, 196, 15, 0.3);padding-top:8px;margin-top:4px;"><span class="eq-name" style="font-weight:600;color:#f1c40f;">Итого</span><span class="eq-count" style="color:#f1c40f;">' + polesTotal + ' шт.</span></div>';
   const detectors = eq.detectors || [];
   const detTotal = detectors.reduce((s,i) => s + (i.count||0), 0);
-  const detHtml = detectors.length > 0 ? detectors.map(s => eqRow(s.type, s.count)).join('') + `<div class="equipment-row" style="border-top:1px solid rgba(241, 196, 15, 0.3);padding-top:8px;margin-top:4px;"><span class="eq-name" style="font-weight:600;color:#f1c40f;">Итого</span><span class="eq-count" style="color:#f1c40f;">${detTotal} шт.</span></div>` : '<div class="equipment-row"><span class="eq-name" style="color:#666">Не указаны</span></div>';
-  return `<div class="equipment-grid"><div class="equipment-category"><h4>🎛️ Тип контроллера</h4>${controllersHtml}</div><div class="equipment-category"><h4>📡 Тип АСУД</h4>${asudHtml}</div><div class="equipment-category"><h4>🚦 Количество светофоров</h4>${trafficLightsHtml}</div><div class="equipment-category"><h4>📅 Даты</h4>${dateRow('Ввод в эксплуатацию', eq.commissioningDate)}${dateRow('Последняя реконструкция', eq.reconstructionDate)}</div><div class="equipment-category"><h4>➕ Дополнительные секции</h4>${addSecHtml}</div><div class="equipment-category"><h4>🚶 ТВП</h4>${tvpHtml}</div><div class="equipment-category"><h4>🔊 Звуковые сигнализаторы</h4>${eqRow('Количество', eq.soundSignals||0)}</div><div class="equipment-category"><h4>🏗️ Колонки</h4>${polesHtml}</div><div class="equipment-category"><h4>🔍 Детекторы транспорта</h4>${detHtml}</div><div class="equipment-category"><h4>💡 Колонки Олди-Свет</h4>${eqRow('Количество', eq.oldiSvetPoles||0)}</div></div>`;
+  const detHtml = detectors.length > 0 ? detectors.map(s => eqRow(s.type, s.count)).join('') + '<div class="equipment-row" style="border-top:1px solid rgba(241, 196, 15, 0.3);padding-top:8px;margin-top:4px;"><span class="eq-name" style="font-weight:600;color:#f1c40f;">Итого</span><span class="eq-count" style="color:#f1c40f;">' + detTotal + ' шт.</span></div>' : '<div class="equipment-row"><span class="eq-name" style="color:#666">Не указаны</span></div>';
+  return '<div class="equipment-grid"><div class="equipment-category"><h4>🎛️ Тип контроллера</h4>' + controllersHtml + '</div><div class="equipment-category"><h4>📡 Тип АСУД</h4>' + asudHtml + '</div><div class="equipment-category"><h4>🚦 Количество светофоров</h4>' + trafficLightsHtml + '</div><div class="equipment-category"><h4>📅 Даты</h4>' + dateRow('Ввод в эксплуатацию', eq.commissioningDate) + dateRow('Последняя реконструкция', eq.reconstructionDate) + '</div><div class="equipment-category"><h4>➕ Дополнительные секции</h4>' + addSecHtml + '</div><div class="equipment-category"><h4>🚶 ТВП</h4>' + tvpHtml + '</div><div class="equipment-category"><h4>🔊 Звуковые сигнализаторы</h4>' + eqRow('Количество', eq.soundSignals||0) + '</div><div class="equipment-category"><h4>🏗️ Колонки</h4>' + polesHtml + '</div><div class="equipment-category"><h4>🔍 Детекторы транспорта</h4>' + detHtml + '</div><div class="equipment-category"><h4>💡 Колонки Олди-Свет</h4>' + eqRow('Количество', eq.oldiSvetPoles||0) + '</div></div>';
 }
 function renderEquipmentEditor(equip) {
   const eq = equip || getDefaultEquipment();
-  const controllersHtml = (eq.controllers||[]).map((c,i) => `<div class="eq-dynamic-item"><select onchange="updateEqController(${i},'type',this.value)">${CONTROLLER_TYPES.map(t => `<option value="${t}" ${c.type===t?'selected':''}>${t}</option>`).join('')}</select><input type="number" min="0" value="${c.count}" onchange="updateEqController(${i},'count',parseInt(this.value)||0)"><button class="btn-icon danger" onclick="removeEqController(${i})">✕</button></div>`).join('');
-  const asudHtml = (eq.asud||[]).map((a,i) => `<div class="eq-dynamic-item"><select onchange="updateEqAsud(${i},'type',this.value)">${ASUD_TYPES.map(t => `<option value="${t}" ${a.type===t?'selected':''}>${t}</option>`).join('')}</select><input type="number" min="0" value="${a.count}" onchange="updateEqAsud(${i},'count',parseInt(this.value)||0)"><button class="btn-icon danger" onclick="removeEqAsud(${i})">✕</button></div>`).join('');
-  const addSecHtml = (eq.additionalSections||[]).map((s,i) => `<div class="eq-dynamic-item"><select onchange="updateEqAddSec(${i},'type',this.value)">${ADDITIONAL_SECTION_TYPES.map(t => `<option value="${t}" ${s.type===t?'selected':''}>${t}</option>`).join('')}</select><input type="number" min="0" value="${s.count}" onchange="updateEqAddSec(${i},'count',parseInt(this.value)||0)"><button class="btn-icon danger" onclick="removeEqAddSec(${i})">✕</button></div>`).join('');
-  const tvpHtml = (eq.tvp||[]).map((s,i) => `<div class="eq-dynamic-item"><select onchange="updateEqTvp(${i},'type',this.value)">${TVP_TYPES.map(t => `<option value="${t}" ${s.type===t?'selected':''}>${t}</option>`).join('')}</select><input type="number" min="0" value="${s.count}" onchange="updateEqTvp(${i},'count',parseInt(this.value)||0)"><button class="btn-icon danger" onclick="removeEqTvp(${i})">✕</button></div>`).join('');
-  const polesHtml = (eq.poles||[]).map((s,i) => `<div class="eq-dynamic-item"><select onchange="updateEqPoles(${i},'type',this.value)">${POLE_TYPES.map(t => `<option value="${t}" ${s.type===t?'selected':''}>${t}</option>`).join('')}</select><input type="number" min="0" value="${s.count}" onchange="updateEqPoles(${i},'count',parseInt(this.value)||0)"><button class="btn-icon danger" onclick="removeEqPoles(${i})">✕</button></div>`).join('');
-  const detHtml = (eq.detectors||[]).map((s,i) => `<div class="eq-dynamic-item"><select onchange="updateEqDetectors(${i},'type',this.value)">${DETECTOR_TYPES.map(t => `<option value="${t}" ${s.type===t?'selected':''}>${t}</option>`).join('')}</select><input type="number" min="0" value="${s.count}" onchange="updateEqDetectors(${i},'count',parseInt(this.value)||0)"><button class="btn-icon danger" onclick="removeEqDetectors(${i})">✕</button></div>`).join('');
-  return `<div class="eq-editor-category"><h4>🎛️ Тип контроллера</h4><div class="eq-dynamic-list">${controllersHtml}</div><button class="eq-add-btn" onclick="addEqController()" style="margin-top:8px;">➕ Добавить контроллер</button></div><div class="eq-editor-category"><h4>📡 Тип АСУД</h4><div class="eq-dynamic-list">${asudHtml}</div><button class="eq-add-btn" onclick="addEqAsud()" style="margin-top:8px;">➕ Добавить АСУД</button></div><div class="eq-editor-category"><h4>🚦 Количество светофоров</h4><div class="eq-input-row"><label>Транспортные</label><input type="number" min="0" value="${eq.trafficLights?.transport||0}" onchange="updateEqField('trafficLights.transport',parseInt(this.value)||0)"></div><div class="eq-input-row"><label>Транспортные (велосипедный)</label><input type="number" min="0" value="${eq.trafficLights?.bicycle||0}" onchange="updateEqField('trafficLights.bicycle',parseInt(this.value)||0)"></div><div class="eq-input-row"><label>Пешеходные</label><input type="number" min="0" value="${eq.trafficLights?.pedestrian||0}" onchange="updateEqField('trafficLights.pedestrian',parseInt(this.value)||0)"></div><div class="eq-input-row"><label>Пешеходные с отсчётом времени</label><input type="number" min="0" value="${eq.trafficLights?.pedestrianCountdown||0}" onchange="updateEqField('trafficLights.pedestrianCountdown',parseInt(this.value)||0)"></div></div><div class="eq-editor-category"><h4>📅 Даты</h4><div class="eq-input-row"><label>Ввод в эксплуатацию</label><input type="date" value="${eq.commissioningDate||''}" onchange="updateEqField('commissioningDate',this.value)"></div><div class="eq-input-row"><label>Последняя реконструкция</label><input type="date" value="${eq.reconstructionDate||''}" onchange="updateEqField('reconstructionDate',this.value)"></div></div><div class="eq-editor-category"><h4>➕ Дополнительные секции</h4><div class="eq-dynamic-list">${addSecHtml}</div><button class="eq-add-btn" onclick="addEqAddSec()" style="margin-top:8px;">➕ Добавить секцию</button></div><div class="eq-editor-category"><h4>🚶 ТВП</h4><div class="eq-dynamic-list">${tvpHtml}</div><button class="eq-add-btn" onclick="addEqTvp()" style="margin-top:8px;">➕ Добавить ТВП</button></div><div class="eq-editor-category"><h4>🔊 Звуковые сигнализаторы</h4><div class="eq-input-row"><label>Количество</label><input type="number" min="0" value="${eq.soundSignals||0}" onchange="updateEqField('soundSignals',parseInt(this.value)||0)"></div></div><div class="eq-editor-category"><h4>🏗️ Колонки</h4><div class="eq-dynamic-list">${polesHtml}</div><button class="eq-add-btn" onclick="addEqPoles()" style="margin-top:8px;">➕ Добавить колонку</button></div><div class="eq-editor-category"><h4>🔍 Детекторы транспорта</h4><div class="eq-dynamic-list">${detHtml}</div><button class="eq-add-btn" onclick="addEqDetectors()" style="margin-top:8px;">➕ Добавить детектор</button></div><div class="eq-editor-category"><h4>💡 Колонки Олди-Свет</h4><div class="eq-input-row"><label>Количество</label><input type="number" min="0" value="${eq.oldiSvetPoles||0}" onchange="updateEqField('oldiSvetPoles',parseInt(this.value)||0)"></div></div>`;
+  const controllersHtml = (eq.controllers||[]).map((c,i) => '<div class="eq-dynamic-item"><select onchange="updateEqController(' + i + ',\'type\',this.value)">' + CONTROLLER_TYPES.map(t => '<option value="' + t + '" ' + (c.type===t?'selected':'') + '>' + t + '</option>').join('') + '</select><input type="number" min="0" value="' + c.count + '" onchange="updateEqController(' + i + ',\'count\',parseInt(this.value)||0)"><button class="btn-icon danger" onclick="removeEqController(' + i + ')">✕</button></div>').join('');
+  const asudHtml = (eq.asud||[]).map((a,i) => '<div class="eq-dynamic-item"><select onchange="updateEqAsud(' + i + ',\'type\',this.value)">' + ASUD_TYPES.map(t => '<option value="' + t + '" ' + (a.type===t?'selected':'') + '>' + t + '</option>').join('') + '</select><input type="number" min="0" value="' + a.count + '" onchange="updateEqAsud(' + i + ',\'count\',parseInt(this.value)||0)"><button class="btn-icon danger" onclick="removeEqAsud(' + i + ')">✕</button></div>').join('');
+  const addSecHtml = (eq.additionalSections||[]).map((s,i) => '<div class="eq-dynamic-item"><select onchange="updateEqAddSec(' + i + ',\'type\',this.value)">' + ADDITIONAL_SECTION_TYPES.map(t => '<option value="' + t + '" ' + (s.type===t?'selected':'') + '>' + t + '</option>').join('') + '</select><input type="number" min="0" value="' + s.count + '" onchange="updateEqAddSec(' + i + ',\'count\',parseInt(this.value)||0)"><button class="btn-icon danger" onclick="removeEqAddSec(' + i + ')">✕</button></div>').join('');
+  const tvpHtml = (eq.tvp||[]).map((s,i) => '<div class="eq-dynamic-item"><select onchange="updateEqTvp(' + i + ',\'type\',this.value)">' + TVP_TYPES.map(t => '<option value="' + t + '" ' + (s.type===t?'selected':'') + '>' + t + '</option>').join('') + '</select><input type="number" min="0" value="' + s.count + '" onchange="updateEqTvp(' + i + ',\'count\',parseInt(this.value)||0)"><button class="btn-icon danger" onclick="removeEqTvp(' + i + ')">✕</button></div>').join('');
+  const polesHtml = (eq.poles||[]).map((s,i) => '<div class="eq-dynamic-item"><select onchange="updateEqPoles(' + i + ',\'type\',this.value)">' + POLE_TYPES.map(t => '<option value="' + t + '" ' + (s.type===t?'selected':'') + '>' + t + '</option>').join('') + '</select><input type="number" min="0" value="' + s.count + '" onchange="updateEqPoles(' + i + ',\'count\',parseInt(this.value)||0)"><button class="btn-icon danger" onclick="removeEqPoles(' + i + ')">✕</button></div>').join('');
+  const detHtml = (eq.detectors||[]).map((s,i) => '<div class="eq-dynamic-item"><select onchange="updateEqDetectors(' + i + ',\'type\',this.value)">' + DETECTOR_TYPES.map(t => '<option value="' + t + '" ' + (s.type===t?'selected':'') + '>' + t + '</option>').join('') + '</select><input type="number" min="0" value="' + s.count + '" onchange="updateEqDetectors(' + i + ',\'count\',parseInt(this.value)||0)"><button class="btn-icon danger" onclick="removeEqDetectors(' + i + ')">✕</button></div>').join('');
+  return '<div class="eq-editor-category"><h4>🎛️ Тип контроллера</h4><div class="eq-dynamic-list">' + controllersHtml + '</div><button class="eq-add-btn" onclick="addEqController()" style="margin-top:8px;">➕ Добавить контроллер</button></div><div class="eq-editor-category"><h4>📡 Тип АСУД</h4><div class="eq-dynamic-list">' + asudHtml + '</div><button class="eq-add-btn" onclick="addEqAsud()" style="margin-top:8px;">➕ Добавить АСУД</button></div><div class="eq-editor-category"><h4>🚦 Количество светофоров</h4><div class="eq-input-row"><label>Транспортные</label><input type="number" min="0" value="' + (eq.trafficLights?.transport||0) + '" onchange="updateEqField(\'trafficLights.transport\',parseInt(this.value)||0)"></div><div class="eq-input-row"><label>Транспортные (велосипедный)</label><input type="number" min="0" value="' + (eq.trafficLights?.bicycle||0) + '" onchange="updateEqField(\'trafficLights.bicycle\',parseInt(this.value)||0)"></div><div class="eq-input-row"><label>Пешеходные</label><input type="number" min="0" value="' + (eq.trafficLights?.pedestrian||0) + '" onchange="updateEqField(\'trafficLights.pedestrian\',parseInt(this.value)||0)"></div><div class="eq-input-row"><label>Пешеходные с отсчётом времени</label><input type="number" min="0" value="' + (eq.trafficLights?.pedestrianCountdown||0) + '" onchange="updateEqField(\'trafficLights.pedestrianCountdown\',parseInt(this.value)||0)"></div></div><div class="eq-editor-category"><h4>📅 Даты</h4><div class="eq-input-row"><label>Ввод в эксплуатацию</label><input type="date" value="' + (eq.commissioningDate||'') + '" onchange="updateEqField(\'commissioningDate\',this.value)"></div><div class="eq-input-row"><label>Последняя реконструкция</label><input type="date" value="' + (eq.reconstructionDate||'') + '" onchange="updateEqField(\'reconstructionDate\',this.value)"></div></div><div class="eq-editor-category"><h4>➕ Дополнительные секции</h4><div class="eq-dynamic-list">' + addSecHtml + '</div><button class="eq-add-btn" onclick="addEqAddSec()" style="margin-top:8px;">➕ Добавить секцию</button></div><div class="eq-editor-category"><h4>🚶 ТВП</h4><div class="eq-dynamic-list">' + tvpHtml + '</div><button class="eq-add-btn" onclick="addEqTvp()" style="margin-top:8px;">➕ Добавить ТВП</button></div><div class="eq-editor-category"><h4>🔊 Звуковые сигнализаторы</h4><div class="eq-input-row"><label>Количество</label><input type="number" min="0" value="' + (eq.soundSignals||0) + '" onchange="updateEqField(\'soundSignals\',parseInt(this.value)||0)"></div></div><div class="eq-editor-category"><h4>🏗️ Колонки</h4><div class="eq-dynamic-list">' + polesHtml + '</div><button class="eq-add-btn" onclick="addEqPoles()" style="margin-top:8px;">➕ Добавить колонку</button></div><div class="eq-editor-category"><h4>🔍 Детекторы транспорта</h4><div class="eq-dynamic-list">' + detHtml + '</div><button class="eq-add-btn" onclick="addEqDetectors()" style="margin-top:8px;">➕ Добавить детектор</button></div><div class="eq-editor-category"><h4>💡 Колонки Олди-Свет</h4><div class="eq-input-row"><label>Количество</label><input type="number" min="0" value="' + (eq.oldiSvetPoles||0) + '" onchange="updateEqField(\'oldiSvetPoles\',parseInt(this.value)||0)"></div></div>';
 }
 function updateEqField(path, value) { if (!tempEquipment) return; const parts = path.split('.'); let obj = tempEquipment; for (let i = 0; i < parts.length - 1; i++) { if (!obj[parts[i]]) obj[parts[i]] = {}; obj = obj[parts[i]]; } obj[parts[parts.length-1]] = value; }
 function addEqController() { if (!tempEquipment.controllers) tempEquipment.controllers = []; tempEquipment.controllers.push({type: CONTROLLER_TYPES[0], count: 1}); renderEditEquipment(currentId); }
@@ -1504,11 +1519,11 @@ function updateEqPoles(idx, field, value) { tempEquipment.poles[idx][field] = va
 function addEqDetectors() { if (!tempEquipment.detectors) tempEquipment.detectors = []; tempEquipment.detectors.push({type: DETECTOR_TYPES[0], count: 1}); renderEditEquipment(currentId); }
 function removeEqDetectors(idx) { tempEquipment.detectors.splice(idx,1); renderEditEquipment(currentId); }
 function updateEqDetectors(idx, field, value) { tempEquipment.detectors[idx][field] = value; }
-function renderEditEquipment(id) { const o = objects.find(x => x.id === id); if (!o) return; detailEl.innerHTML = `<h2>${o.name}</h2><div class="addr">${o.type || ''} · <span class="badge" style="background:rgba(255,255,255,0.1);padding:2px 8px;border-radius:10px;font-size:11px;">Город: ${o.district}</span></div><div class="traffic-light-visual"><div class="bulb ${o.phase==='red'?'on-red':''}"></div><div class="bulb ${o.phase==='yellow'?'on-yellow':''}"></div><div class="bulb ${o.phase==='green'?'on-green':''}"></div></div><div class="info-grid"><div class="info-card"><div class="label">Инвентарный номер</div><div class="value">${o.inventoryNumber||'—'}</div></div><div class="info-card"><div class="label">Номер паспорта</div><div class="value">${o.passportNumber||'—'}</div></div><div class="info-card"><div class="label">Длительность цикла</div><div class="value">${renderCyclesDisplay(o)}</div></div><div class="info-card"><div class="label">Статус</div><div class="value" style="color:${STATUS_CONFIG[o.status]?.color || '#999'}">${STATUS_CONFIG[o.status]?.label || 'Неизвестно'}</div></div></div><div class="editor-section"><div class="editor-header"><h3>⚙️ Редактор оборудования</h3></div><div style="font-size:14px;color:#c0c4cb;margin-bottom:12px;">Укажите оборудование светофорного объекта и его количество.</div>${renderEquipmentEditor(tempEquipment)}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;"><button class="btn" onclick="saveEquipment('${o.id}')">💾 Сохранить</button><button class="btn btn-cancel" onclick="cancelEdit('${o.id}')">Отмена</button></div>`; }
+function renderEditEquipment(id) { const o = objects.find(x => x.id === id); if (!o) return; detailEl.innerHTML = '<h2>' + o.name + '</h2><div class="addr">' + (o.type || '') + ' · <span class="badge" style="background:rgba(255,255,255,0.1);padding:2px 8px;border-radius:10px;font-size:11px;">Город: ' + o.district + '</span></div><div class="traffic-light-visual"><div class="bulb ' + (o.phase==='red'?'on-red':'') + '"></div><div class="bulb ' + (o.phase==='yellow'?'on-yellow':'') + '"></div><div class="bulb ' + (o.phase==='green'?'on-green':'') + '"></div></div><div class="info-grid"><div class="info-card"><div class="label">Инвентарный номер</div><div class="value">' + (o.inventoryNumber||'—') + '</div></div><div class="info-card"><div class="label">Номер паспорта</div><div class="value">' + (o.passportNumber||'—') + '</div></div><div class="info-card"><div class="label">Длительность цикла</div><div class="value">' + renderCyclesDisplay(o) + '</div></div><div class="info-card"><div class="label">Статус</div><div class="value" style="color:' + (STATUS_CONFIG[o.status]?.color || '#999') + '">' + (STATUS_CONFIG[o.status]?.label || 'Неизвестно') + '</div></div></div><div class="editor-section"><div class="editor-header"><h3>⚙️ Редактор оборудования</h3></div><div style="font-size:14px;color:#c0c4cb;margin-bottom:12px;">Укажите оборудование светофорного объекта и его количество.</div>' + renderEquipmentEditor(tempEquipment) + '</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;"><button class="btn" onclick="saveEquipment(\'' + o.id + '\')">💾 Сохранить</button><button class="btn btn-cancel" onclick="cancelEdit(\'' + o.id + '\')">Отмена</button></div>'; }
 function startEditEquipment(id) { adminAction('Редактирование оборудования', () => { const o = objects.find(x => x.id === id); if (!o) return; editingPhaseDiagram = true; tempEquipment = o.equipment ? JSON.parse(JSON.stringify(o.equipment)) : getDefaultEquipment(); tempEquipment = migrateEquipment(tempEquipment); renderEditEquipment(id); }); }
-async function saveEquipment(id) { if (!requireAdmin('Сохранение оборудования')) return; const o = objects.find(x => x.id === id); if (!o) return; o.equipment = tempEquipment; await database.ref(`objects/${id}/equipment`).set(o.equipment); editingPhaseDiagram = false; tempEquipment = null; showDetail(id); renderList(); renderFilterPanel(); }
-async function startEditName(id) { adminAction('Редактирование названия', async () => { const o = objects.find(x => x.id === id); if (!o) return; const currentName = o.name || ''; const newName = prompt('Введите новое название объекта:', currentName); if (newName === null) return; const trimmedName = newName.trim(); if (trimmedName === '') { alert('⚠️ Название не может быть пустым'); return; } if (trimmedName === currentName) return; o.name = trimmedName; await database.ref(`objects/${id}/name`).set(o.name); showDetail(id); renderList(); updateMapMarkers(); }); }
-async function toggleStatus(id) { adminAction('Изменение статуса', async () => { const o = objects.find(x => x.id === id); if (!o) return; const phaseOrder = ['green', 'yellow', 'red']; const currentPhaseIdx = phaseOrder.indexOf(o.phase === 'off' ? 'red' : o.phase); const newPhase = phaseOrder[(currentPhaseIdx + 1) % phaseOrder.length]; const newStatus = getStatusByPhase(newPhase); const newStatusConfig = STATUS_CONFIG[newStatus]; if (!confirm(`Перевести объект "${o.name}" в статус "${newStatusConfig.label}"?`)) return; o.status = newStatus; o.phase = newPhase; await database.ref(`objects/${id}`).update({ status: o.status, phase: o.phase }); showDetail(id); renderList(); updateStats(); renderFilterPanel(); alert(`✅ Статус объекта изменён на "${newStatusConfig.label}"`); }); }
+async function saveEquipment(id) { if (!requireAdmin('Сохранение оборудования')) return; const o = objects.find(x => x.id === id); if (!o) return; o.equipment = tempEquipment; await database.ref('objects/' + id + '/equipment').set(o.equipment); editingPhaseDiagram = false; tempEquipment = null; showDetail(id); renderList(); renderFilterPanel(); }
+async function startEditName(id) { adminAction('Редактирование названия', async () => { const o = objects.find(x => x.id === id); if (!o) return; const currentName = o.name || ''; const newName = prompt('Введите новое название объекта:', currentName); if (newName === null) return; const trimmedName = newName.trim(); if (trimmedName === '') { alert('⚠️ Название не может быть пустым'); return; } if (trimmedName === currentName) return; o.name = trimmedName; await database.ref('objects/' + id + '/name').set(o.name); showDetail(id); renderList(); updateMapMarkers(); }); }
+async function toggleStatus(id) { adminAction('Изменение статуса', async () => { const o = objects.find(x => x.id === id); if (!o) return; const phaseOrder = ['green', 'yellow', 'red']; const currentPhaseIdx = phaseOrder.indexOf(o.phase === 'off' ? 'red' : o.phase); const newPhase = phaseOrder[(currentPhaseIdx + 1) % phaseOrder.length]; const newStatus = getStatusByPhase(newPhase); const newStatusConfig = STATUS_CONFIG[newStatus]; if (!confirm('Перевести объект "' + o.name + '" в статус "' + newStatusConfig.label + '"?')) return; o.status = newStatus; o.phase = newPhase; await database.ref('objects/' + id).update({ status: o.status, phase: o.phase }); showDetail(id); renderList(); updateStats(); renderFilterPanel(); alert('✅ Статус объекта изменён на "' + newStatusConfig.label + '"'); }); }
 
 function showDetail(id) {
   const o = objects.find(x => x.id === id);
@@ -1526,7 +1541,7 @@ function showDetail(id) {
   const now = new Date();
   const currentDay = now.getDay();
   const isWeekend = (currentDay === 0 || currentDay === 6);
-  const currentTime = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  const currentTime = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
   const region = getRegionByCity(o.district) || '';
   let scheduleHtml = '';
   if (o.modeSchedule && o.modeSchedule.length > 0) {
@@ -1547,21 +1562,13 @@ function showDetail(id) {
       const isActive = dayMatch && timeMatch;
       const activeStyle = isActive ? 'background: rgba(46, 204, 113, 0.15); border-left: 3px solid #2ecc71;' : '';
       if (item.mode === 'on-demand') {
-        return `<div class="schedule-item" style="${activeStyle}">
-          <span class="mode-name"><span class="current-mode-badge mode-${item.mode}">${MODE_NAMES[item.mode]}</span></span>
-          <span style="color:#a0a4ab; font-style:italic;">—</span>
-          <span style="color:#a0a4ab; font-style:italic;">—</span>
-        </div>`;
+        return '<div class="schedule-item" style="' + activeStyle + '"><span class="mode-name"><span class="current-mode-badge mode-' + item.mode + '">' + MODE_NAMES[item.mode] + '</span></span><span style="color:#a0a4ab; font-style:italic;">—</span><span style="color:#a0a4ab; font-style:italic;">—</span></div>';
       }
-      return `<div class="schedule-item" style="${activeStyle}">
-        <span class="mode-name"><span class="current-mode-badge mode-${item.mode}">${MODE_NAMES[item.mode]}</span></span>
-        <span>с ${item.start}</span>
-        <span>до ${item.end}</span>
-      </div>`;
+      return '<div class="schedule-item" style="' + activeStyle + '"><span class="mode-name"><span class="current-mode-badge mode-' + item.mode + '">' + MODE_NAMES[item.mode] + '</span></span><span>с ' + item.start + '</span><span>до ' + item.end + '</span></div>';
     };
     if (!hasMixedDays) {
       const allHtml = o.modeSchedule.map(createModeRow).join('');
-      scheduleHtml = `<div style="display: flex; flex-direction: column; gap: 8px;">${allHtml}</div>`;
+      scheduleHtml = '<div style="display: flex; flex-direction: column; gap: 8px;">' + allHtml + '</div>';
     } else {
       const leftModes = o.modeSchedule.filter(item => item.dayType === 'monday' || item.dayType === 'weekdays' || item.dayType === 'weekdays-sat' || item.dayType === 'all' || !item.dayType);
       const rightModes = o.modeSchedule.filter(item => item.dayType === 'tue-sun' || item.dayType === 'weekends' || item.dayType === 'sunday' || item.dayType === 'all' || !item.dayType);
@@ -1573,117 +1580,22 @@ function showDetail(id) {
       else if (dayTypes.includes('sunday') && !dayTypes.includes('weekends')) { rightTitle = '🌴 Вс'; }
       const leftHtml = leftModes.map(createModeRow).join('');
       const rightHtml = rightModes.map(createModeRow).join('');
-      scheduleHtml = `
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-          <div>
-            <div style="font-size:14px;color:#f1c40f;margin-bottom:10px;font-weight:600;display:flex;align-items:center;gap:6px;">${leftTitle}</div>
-            <div style="display: flex; flex-direction: column; gap: 8px;">${leftHtml}</div>
-          </div>
-          <div>
-            <div style="font-size:14px;color:#f1c40f;margin-bottom:10px;font-weight:600;display:flex;align-items:center;gap:6px;">${rightTitle}</div>
-            <div style="display: flex; flex-direction: column; gap: 8px;">${rightHtml}</div>
-          </div>
-        </div>
-      `;
+      scheduleHtml = '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;"><div><div style="font-size:14px;color:#f1c40f;margin-bottom:10px;font-weight:600;display:flex;align-items:center;gap:6px;">' + leftTitle + '</div><div style="display: flex; flex-direction: column; gap: 8px;">' + leftHtml + '</div></div><div><div style="font-size:14px;color:#f1c40f;margin-bottom:10px;font-weight:600;display:flex;align-items:center;gap:6px;">' + rightTitle + '</div><div style="display: flex; flex-direction: column; gap: 8px;">' + rightHtml + '</div></div></div>';
     }
   } else {
     scheduleHtml = '<div style="color:#a0a4ab;font-size:15px;padding:10px;">Расписание не задано</div>';
   }
-  const mapButtonHtml = o.coords ? `<button class="btn-map-sm" onclick="navigateToObjectOnMap('${o.id}')" title="Показать объект на карте">📍 На карте</button>` : '';
-  const regionInfo = region ? ` · <span class="badge" style="background:rgba(0, 188, 212, 0.2); color:#00bcd4; border:1px solid rgba(0, 188, 212, 0.4); padding:2px 8px; border-radius:10px; font-size:11px;">📍 ${region}</span>` : '';
+  const mapButtonHtml = o.coords ? '<button class="btn-map-sm" onclick="navigateToObjectOnMap(\'' + o.id + '\')" title="Показать объект на карте">📍 На карте</button>' : '';
+  const regionInfo = region ? ' · <span class="badge" style="background:rgba(0, 188, 212, 0.2); color:#00bcd4; border:1px solid rgba(0, 188, 212, 0.4); padding:2px 8px; border-radius:10px; font-size:11px;">📍 ' + region + '</span>' : '';
   const notesSectionHtml = renderNotesSection(o);
-  const pencil = (fn) => isAdmin() ? `<button class="pencil-btn" onclick="${fn}('${o.id}')" title="Редактировать">✏️</button>` : '';
-  const nameEdit = isAdmin() ? `<span onclick="startEditName('${o.id}')" title="Нажмите, чтобы изменить название" style="cursor:pointer;">${o.name} <span style="font-size:14px;opacity:0.6;">✏️</span></span>` : `<span>${o.name}</span>`;
-  detailEl.innerHTML = `
-    <h2>
-      ${nameEdit}
-      ${mapButtonHtml}
-    </h2>
-    <div class="addr">${o.type || ''} · <span class="badge" style="background:rgba(255,255,255,0.1);padding:2px 8px;border-radius:10px;font-size:11px;">🏙️ ${o.district}</span>${regionInfo}</div>
-    <div class="traffic-light-visual">
-      <div class="bulb ${o.phase==='red'?'on-red':''}"></div>
-      <div class="bulb ${o.phase==='yellow'?'on-yellow':''}"></div>
-      <div class="bulb ${o.phase==='green'?'on-green':''}"></div>
-    </div>
-    <div class="info-grid">
-      <div class="info-card">
-        <div class="label">Инвентарный номер</div>
-        <div class="value-row">
-          <div class="copyable-value" data-copy-value="${invNumber}" onclick="copyToClipboard(this.dataset.copyValue, this)" title="Нажмите, чтобы скопировать"><span>${invNumber}</span></div>
-          ${pencil('startEditInventoryNumber')}
-        </div>
-      </div>
-      <div class="info-card">
-        <div class="label">Номер паспорта</div>
-        <div class="value-row">
-          <div class="copyable-value" data-copy-value="${passportNumber}" onclick="copyToClipboard(this.dataset.copyValue, this)" title="Нажмите, чтобы скопировать"><span>${passportNumber}</span></div>
-          ${pencil('startEditPassportNumber')}
-        </div>
-      </div>
-      <div class="info-card">
-        <div class="label">Длительность цикла</div>
-        <div class="value-row">
-          <div class="copyable-value" data-copy-value="${o.cycle || 0} сек" onclick="copyToClipboard(this.dataset.copyValue, this)" title="Нажмите, чтобы скопировать"><span>${renderCyclesDisplay(o)}</span></div>
-          ${pencil('startEditCycles')}
-        </div>
-      </div>
-      <div class="info-card">
-        <div class="label">Статус</div>
-        <div class="value-row">
-          <div class="value" style="margin-top:0;"><span style="color:${statusConfig.color}">${statusConfig.label}</span></div>
-          ${pencil('toggleStatus')}
-        </div>
-      </div>
-      <div class="info-card">
-        <div class="label">Город</div>
-        <div class="value-row">
-          <div class="copyable-value" data-copy-value="${o.district}" onclick="copyToClipboard(this.dataset.copyValue, this)" title="Нажмите, чтобы скопировать"><span>${o.district}</span></div>
-        </div>
-      </div>
-      <div class="info-card">
-        <div class="label">Координаты</div>
-        <div class="value-row">
-          <div class="copyable-value" data-copy-value="${coordsVal}" onclick="copyToClipboard(this.dataset.copyValue, this)" title="Нажмите, чтобы скопировать" style="font-size:14px;"><span>${coordsVal}</span></div>
-          ${pencil('startEditCoords')}
-        </div>
-      </div>
-    </div>
-    <div class="mode-section">
-      <h3>⚙️ Режим работы</h3>
-      <div style="margin-top:12px;">
-        <div style="font-size:14px;color:#c0c4cb;margin-bottom:10px;">📅 Расписание режимов:</div>
-        ${scheduleHtml}
-      </div>
-      ${isAdmin() ? `<button class="btn btn-sm" onclick="startEditModeSchedule('${o.id}')" style="margin-top:12px;">✏️ Редактировать режимы</button>` : ''}
-    </div>
-    <div class="phase-section">
-      <h3>🚦 Пофазный разъезд</h3>
-      ${renderPdfSection(phasePdfFiles, o.id, 'phase')}
-    </div>
-    <div class="diagram-section">
-      <h3>📊 Диаграмма светофорного регулирования</h3>
-      ${renderPdfSection(diagramPdfFiles, o.id, 'signalDiagram')}
-    </div>
-    <div class="executive-section">
-      <h3>📐 Исполнительная съемка</h3>
-      ${renderPdfSection(execPdfFiles, o.id, 'executive')}
-    </div>
-    <div class="equipment-section">
-      <h3>⚙️ Оборудование</h3>
-      ${equipmentHtml}
-      ${isAdmin() ? `<button class="btn btn-sm" onclick="startEditEquipment('${o.id}')" style="margin-top:12px;">✏️ Редактировать оборудование</button>` : ''}
-    </div>
-    ${notesSectionHtml}
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
-      ${isAdmin() ? `<button class="btn" onclick="simulateSwitch('${o.id}')">⚡ Переключить фазу</button>` : ''}
-      ${isAdmin() ? `<button class="btn btn-danger" onclick="deleteObject('${o.id}')">🗑️ Удалить объект</button>` : ''}
-    </div>
-  `;
+  const pencil = (fn) => isAdmin() ? '<button class="pencil-btn" onclick="' + fn + '(\'' + o.id + '\')" title="Редактировать">✏️</button>' : '';
+  const nameEdit = isAdmin() ? '<span onclick="startEditName(\'' + o.id + '\')" title="Нажмите, чтобы изменить название" style="cursor:pointer;">' + o.name + ' <span style="font-size:14px;opacity:0.6;">✏️</span></span>' : '<span>' + o.name + '</span>';
+  detailEl.innerHTML = '<h2>' + nameEdit + mapButtonHtml + '</h2><div class="addr">' + (o.type || '') + ' · <span class="badge" style="background:rgba(255,255,255,0.1);padding:2px 8px;border-radius:10px;font-size:11px;">🏙️ ' + o.district + '</span>' + regionInfo + '</div><div class="traffic-light-visual"><div class="bulb ' + (o.phase==='red'?'on-red':'') + '"></div><div class="bulb ' + (o.phase==='yellow'?'on-yellow':'') + '"></div><div class="bulb ' + (o.phase==='green'?'on-green':'') + '"></div></div><div class="info-grid"><div class="info-card"><div class="label">Инвентарный номер</div><div class="value-row"><div class="copyable-value" data-copy-value="' + invNumber + '" onclick="copyToClipboard(this.dataset.copyValue, this)" title="Нажмите, чтобы скопировать"><span>' + invNumber + '</span></div>' + pencil('startEditInventoryNumber') + '</div></div><div class="info-card"><div class="label">Номер паспорта</div><div class="value-row"><div class="copyable-value" data-copy-value="' + passportNumber + '" onclick="copyToClipboard(this.dataset.copyValue, this)" title="Нажмите, чтобы скопировать"><span>' + passportNumber + '</span></div>' + pencil('startEditPassportNumber') + '</div></div><div class="info-card"><div class="label">Длительность цикла</div><div class="value-row"><div class="copyable-value" data-copy-value="' + (o.cycle || 0) + ' сек" onclick="copyToClipboard(this.dataset.copyValue, this)" title="Нажмите, чтобы скопировать"><span>' + renderCyclesDisplay(o) + '</span></div>' + pencil('startEditCycles') + '</div></div><div class="info-card"><div class="label">Статус</div><div class="value-row"><div class="value" style="margin-top:0;"><span style="color:' + statusConfig.color + '">' + statusConfig.label + '</span></div>' + pencil('toggleStatus') + '</div></div><div class="info-card"><div class="label">Город</div><div class="value-row"><div class="copyable-value" data-copy-value="' + o.district + '" onclick="copyToClipboard(this.dataset.copyValue, this)" title="Нажмите, чтобы скопировать"><span>' + o.district + '</span></div></div></div><div class="info-card"><div class="label">Координаты</div><div class="value-row"><div class="copyable-value" data-copy-value="' + coordsVal + '" onclick="copyToClipboard(this.dataset.copyValue, this)" title="Нажмите, чтобы скопировать" style="font-size:14px;"><span>' + coordsVal + '</span></div>' + pencil('startEditCoords') + '</div></div></div><div class="mode-section"><h3>⚙️ Режим работы</h3><div style="margin-top:12px;"><div style="font-size:14px;color:#c0c4cb;margin-bottom:10px;">📅 Расписание режимов:</div>' + scheduleHtml + '</div>' + (isAdmin() ? '<button class="btn btn-sm" onclick="startEditModeSchedule(\'' + o.id + '\')" style="margin-top:12px;">✏️ Редактировать режимы</button>' : '') + '</div><div class="phase-section"><h3>🚦 Пофазный разъезд</h3>' + renderPdfSection(phasePdfFiles, o.id, 'phase') + '</div><div class="diagram-section"><h3>📊 Диаграмма светофорного регулирования</h3>' + renderPdfSection(diagramPdfFiles, o.id, 'signalDiagram') + '</div><div class="executive-section"><h3>📐 Исполнительная съемка</h3>' + renderPdfSection(execPdfFiles, o.id, 'executive') + '</div><div class="equipment-section"><h3>⚙️ Оборудование</h3>' + equipmentHtml + (isAdmin() ? '<button class="btn btn-sm" onclick="startEditEquipment(\'' + o.id + '\')" style="margin-top:12px;">✏️ Редактировать оборудование</button>' : '') + '</div>' + notesSectionHtml + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">' + (isAdmin() ? '<button class="btn" onclick="simulateSwitch(\'' + o.id + '\')">⚡ Переключить фазу</button>' : '') + (isAdmin() ? '<button class="btn btn-danger" onclick="deleteObject(\'' + o.id + '\')">🗑️ Удалить объект</button>' : '') + '</div>';
 }
 
-function startEditInventoryNumber(id) { adminAction('Редактирование инвентарного номера', () => { const o = objects.find(x => x.id === id); if (!o) return; const newVal = prompt('Введите инвентарный номер:', o.inventoryNumber || ''); if (newVal === null) return; o.inventoryNumber = newVal.trim(); database.ref(`objects/${id}/inventoryNumber`).set(o.inventoryNumber); showDetail(id); renderList(); }); }
-function startEditPassportNumber(id) { adminAction('Редактирование номера паспорта', () => { const o = objects.find(x => x.id === id); if (!o) return; const newVal = prompt('Введите номер паспорта:', o.passportNumber || ''); if (newVal === null) return; o.passportNumber = newVal.trim(); database.ref(`objects/${id}/passportNumber`).set(o.passportNumber); showDetail(id); renderList(); updateMapMarkers(); }); }
-async function startEditCoords(id) { adminAction('Редактирование координат', async () => { const o = objects.find(x => x.id === id); if (!o) return; const currentCoords = o.coords || ''; const newCoords = prompt('Введите координаты (формат: широта, долгота)\nНапример: 53.6884, 23.8258', currentCoords); if (newCoords === null) return; const trimmedCoords = newCoords.trim(); if (trimmedCoords !== '') { const parts = trimmedCoords.split(',').map(s => s.trim()); if (parts.length !== 2) { alert('⚠️ Неверный формат координат.\nИспользуйте формат: широта, долгота\nНапример: 53.6884, 23.8258'); return; } const lat = parseFloat(parts[0]); const lng = parseFloat(parts[1]); if (isNaN(lat) || isNaN(lng)) { alert('⚠️ Координаты должны быть числами.'); return; } if (lat < -90 || lat > 90 || lng < -180 || lng > 180) { alert('⚠️ Координаты вне допустимого диапазона.'); return; } o.coords = `${lat}, ${lng}`; } else { o.coords = ''; } await database.ref(`objects/${id}/coords`).set(o.coords); showDetail(id); renderList(); updateMapMarkers(); }); }
+function startEditInventoryNumber(id) { adminAction('Редактирование инвентарного номера', () => { const o = objects.find(x => x.id === id); if (!o) return; const newVal = prompt('Введите инвентарный номер:', o.inventoryNumber || ''); if (newVal === null) return; o.inventoryNumber = newVal.trim(); database.ref('objects/' + id + '/inventoryNumber').set(o.inventoryNumber); showDetail(id); renderList(); }); }
+function startEditPassportNumber(id) { adminAction('Редактирование номера паспорта', () => { const o = objects.find(x => x.id === id); if (!o) return; const newVal = prompt('Введите номер паспорта:', o.passportNumber || ''); if (newVal === null) return; o.passportNumber = newVal.trim(); database.ref('objects/' + id + '/passportNumber').set(o.passportNumber); showDetail(id); renderList(); updateMapMarkers(); }); }
+async function startEditCoords(id) { adminAction('Редактирование координат', async () => { const o = objects.find(x => x.id === id); if (!o) return; const currentCoords = o.coords || ''; const newCoords = prompt('Введите координаты (формат: широта, долгота)\nНапример: 53.6884, 23.8258', currentCoords); if (newCoords === null) return; const trimmedCoords = newCoords.trim(); if (trimmedCoords !== '') { const parts = trimmedCoords.split(',').map(s => s.trim()); if (parts.length !== 2) { alert('⚠️ Неверный формат координат.\nИспользуйте формат: широта, долгота\nНапример: 53.6884, 23.8258'); return; } const lat = parseFloat(parts[0]); const lng = parseFloat(parts[1]); if (isNaN(lat) || isNaN(lng)) { alert('⚠️ Координаты должны быть числами.'); return; } if (lat < -90 || lat > 90 || lng < -180 || lng > 180) { alert('⚠️ Координаты вне допустимого диапазона.'); return; } o.coords = lat + ', ' + lng; } else { o.coords = ''; } await database.ref('objects/' + id + '/coords').set(o.coords); showDetail(id); renderList(); updateMapMarkers(); }); }
 function startEditModeSchedule(id) { adminAction('Редактирование режимов работы', () => { const o = objects.find(x => x.id === id); if (!o) return; editingPhaseDiagram = true; currentDayType = 'all'; tempModeSchedule = o.modeSchedule ? JSON.parse(JSON.stringify(o.modeSchedule)) : [{mode:'program1',start:'06:00',end:'22:00', dayType:'all', cycle: o.cycle || 60}]; renderEditModeSchedule(id); }); }
 function renderEditModeSchedule(id) {
   const o = objects.find(x => x.id === id);
@@ -1694,67 +1606,15 @@ function renderEditModeSchedule(id) {
     const isRoundTheClock = item.mode === 'round-the-clock';
     const isOnDemand = item.mode === 'on-demand';
     if (isOnDemand) {
-      return `<div class="mode-editor-row on-demand-row">
-        <select onchange="updateModeScheduleItem(${realIdx},'mode',this.value); onModeChange(${realIdx}, this.value); renderEditModeSchedule('${id}');">
-          ${Object.keys(MODE_NAMES).map(m=>`<option value="${m}" ${item.mode===m?'selected':''}>${MODE_NAMES[m]}</option>`).join('')}
-        </select>
-        <span class="time-display">Режим по вызову</span>
-        <button class="btn-icon danger" onclick="removeModeScheduleItem(${realIdx})" title="Удалить">✕</button>
-      </div>`;
+      return '<div class="mode-editor-row on-demand-row"><select onchange="updateModeScheduleItem(' + realIdx + ',\'mode\',this.value); onModeChange(' + realIdx + ', this.value); renderEditModeSchedule(\'' + id + '\');">' + Object.keys(MODE_NAMES).map(m => '<option value="' + m + '" ' + (item.mode===m?'selected':'') + '>' + MODE_NAMES[m] + '</option>').join('') + '</select><span class="time-display">Режим по вызову</span><button class="btn-icon danger" onclick="removeModeScheduleItem(' + realIdx + ')" title="Удалить">✕</button></div>';
     }
     if (isRoundTheClock) {
-      return `<div class="mode-editor-row round-the-clock-row">
-        <select onchange="updateModeScheduleItem(${realIdx},'mode',this.value); onModeChange(${realIdx}, this.value); renderEditModeSchedule('${id}');">
-          ${Object.keys(MODE_NAMES).map(m=>`<option value="${m}" ${item.mode===m?'selected':''}>${MODE_NAMES[m]}</option>`).join('')}
-        </select>
-        <span class="time-display">24/7 (всё время)</span>
-        <button class="btn-icon danger" onclick="removeModeScheduleItem(${realIdx})" title="Удалить">✕</button>
-      </div>`;
+      return '<div class="mode-editor-row round-the-clock-row"><select onchange="updateModeScheduleItem(' + realIdx + ',\'mode\',this.value); onModeChange(' + realIdx + ', this.value); renderEditModeSchedule(\'' + id + '\');">' + Object.keys(MODE_NAMES).map(m => '<option value="' + m + '" ' + (item.mode===m?'selected':'') + '>' + MODE_NAMES[m] + '</option>').join('') + '</select><span class="time-display">24/7 (всё время)</span><button class="btn-icon danger" onclick="removeModeScheduleItem(' + realIdx + ')" title="Удалить">✕</button></div>';
     }
-    return `<div class="mode-editor-row">
-      <select onchange="updateModeScheduleItem(${realIdx},'mode',this.value); onModeChange(${realIdx}, this.value); renderEditModeSchedule('${id}');">
-        ${Object.keys(MODE_NAMES).map(m=>`<option value="${m}" ${item.mode===m?'selected':''}>${MODE_NAMES[m]}</option>`).join('')}
-      </select>
-      <input type="time" value="${item.start}" onchange="updateModeScheduleItem(${realIdx},'start',this.value)">
-      <input type="time" value="${item.end}" onchange="updateModeScheduleItem(${realIdx},'end',this.value)">
-      <button class="btn-icon danger" onclick="removeModeScheduleItem(${realIdx})" title="Удалить">✕</button>
-    </div>`;
+    return '<div class="mode-editor-row"><select onchange="updateModeScheduleItem(' + realIdx + ',\'mode\',this.value); onModeChange(' + realIdx + ', this.value); renderEditModeSchedule(\'' + id + '\');">' + Object.keys(MODE_NAMES).map(m => '<option value="' + m + '" ' + (item.mode===m?'selected':'') + '>' + MODE_NAMES[m] + '</option>').join('') + '</select><input type="time" value="' + item.start + '" onchange="updateModeScheduleItem(' + realIdx + ',\'start\',this.value)"><input type="time" value="' + item.end + '" onchange="updateModeScheduleItem(' + realIdx + ',\'end\',this.value)"><button class="btn-icon danger" onclick="removeModeScheduleItem(' + realIdx + ')" title="Удалить">✕</button></div>';
   }).join('');
   const emptyMessage = filteredSchedule.length === 0 ? '<div style="color:#a0a4ab;font-size:15px;text-align:center;padding:20px;">Для этого типа дней расписание не задано. Нажмите "+ Добавить период" чтобы создать.</div>' : '';
-  detailEl.innerHTML = `
-    <h2>${o.name}</h2>
-    <div class="addr">${o.type || ''} · <span class="badge" style="background:rgba(255,255,255,0.1);padding:2px 8px;border-radius:10px;font-size:11px;">Город: ${o.district}</span></div>
-    <div class="traffic-light-visual"><div class="bulb ${o.phase==='red'?'on-red':''}"></div><div class="bulb ${o.phase==='yellow'?'on-yellow':''}"></div><div class="bulb ${o.phase==='green'?'on-green':''}"></div></div>
-    <div class="info-grid">
-      <div class="info-card"><div class="label">Инвентарный номер</div><div class="value">${o.inventoryNumber||'—'}</div></div>
-      <div class="info-card"><div class="label">Номер паспорта</div><div class="value">${o.passportNumber||'—'}</div></div>
-      <div class="info-card"><div class="label">Длительность цикла</div><div class="value">${renderCyclesDisplay(o)}</div></div>
-      <div class="info-card"><div class="label">Статус</div><div class="value" style="color:${STATUS_CONFIG[o.status]?.color || '#999'}">${STATUS_CONFIG[o.status]?.label || 'Неизвестно'}</div></div>
-    </div>
-    <div class="editor-section">
-      <div class="editor-header"><h3>⚙️ Редактор режимов работы</h3></div>
-      <div style="font-size:14px;color:#c0c4cb;margin-bottom:12px;"><b>Шаг 1:</b> Выберите тип дней для редактирования расписания:</div>
-      <div class="day-type-tabs">
-        ${DAY_TYPES_ORDER.map(d => `<div class="day-type-tab ${currentDayType === d ? 'active' : ''}" onclick="selectDayType('${d}')"><span class="tab-icon">${DAY_TYPES[d].split(' ')[0]}</span>${DAY_TYPES[d].split(' ').slice(1).join(' ')}</div>`).join('')}
-      </div>
-      <div style="font-size:14px;color:#c0c4cb;margin-bottom:12px;margin-top:16px;"><b>Шаг 2:</b> Настройте режимы для: <span style="color:#f1c40f;font-weight:600;">${DAY_TYPES[currentDayType]}</span></div>
-      <div style="font-size:13px;color:#a0a4ab;margin-bottom:12px;padding:8px 12px;background:rgba(241, 196, 15, 0.1);border-radius:6px;border-left:3px solid #f1c40f;">
-        💡 <b>Циклы для программ</b> задаются в карточке объекта — нажмите на поле <b>«Длительность цикла»</b> выше, чтобы установить отдельные значения для Программ 1, 2 и 3.
-      </div>
-      ${emptyMessage}
-      ${filteredSchedule.length > 0 ? `<div style="margin-bottom:8px;"><div style="display:grid;grid-template-columns:1fr 110px 110px 32px;gap:8px;font-size:12px;color:#f1c40f;font-weight:bold;margin-bottom:6px;padding:0 12px;"><span>Режим</span><span>Начало</span><span>Конец</span><span></span></div>${scheduleRowsHtml}</div><button class="btn btn-sm" onclick="addModeScheduleItem()" style="margin-top:8px;">➕ Добавить период</button>` : `<button class="btn btn-sm" onclick="addModeScheduleItem()" style="margin-top:8px;">➕ Добавить период для ${DAY_TYPES[currentDayType]}</button>`}
-      <div style="margin-top:16px;padding-top:16px;border-top:2px solid rgba(255,255,255,0.1);">
-        <div style="font-size:14px;color:#c0c4cb;margin-bottom:8px;">📋 Описание режимов:</div>
-        <div style="font-size:14px;line-height:1.6;">
-          ${Object.entries(MODE_DESCRIPTIONS).map(([key, desc]) => `<div style="margin-bottom:6px;"><span class="current-mode-badge mode-${key}" style="font-size:11px;">${MODE_NAMES[key]}</span><span style="color:#c0c4cb;margin-left:8px;">${desc}</span></div>`).join('')}
-        </div>
-      </div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;">
-      <button class="btn" onclick="saveModeSchedule('${o.id}')">💾 Сохранить</button>
-      <button class="btn btn-cancel" onclick="cancelEdit('${o.id}')">Отмена</button>
-    </div>
-  `;
+  detailEl.innerHTML = '<h2>' + o.name + '</h2><div class="addr">' + (o.type || '') + ' · <span class="badge" style="background:rgba(255,255,255,0.1);padding:2px 8px;border-radius:10px;font-size:11px;">Город: ' + o.district + '</span></div><div class="traffic-light-visual"><div class="bulb ' + (o.phase==='red'?'on-red':'') + '"></div><div class="bulb ' + (o.phase==='yellow'?'on-yellow':'') + '"></div><div class="bulb ' + (o.phase==='green'?'on-green':'') + '"></div></div><div class="info-grid"><div class="info-card"><div class="label">Инвентарный номер</div><div class="value">' + (o.inventoryNumber||'—') + '</div></div><div class="info-card"><div class="label">Номер паспорта</div><div class="value">' + (o.passportNumber||'—') + '</div></div><div class="info-card"><div class="label">Длительность цикла</div><div class="value">' + renderCyclesDisplay(o) + '</div></div><div class="info-card"><div class="label">Статус</div><div class="value" style="color:' + (STATUS_CONFIG[o.status]?.color || '#999') + '">' + (STATUS_CONFIG[o.status]?.label || 'Неизвестно') + '</div></div></div><div class="editor-section"><div class="editor-header"><h3>⚙️ Редактор режимов работы</h3></div><div style="font-size:14px;color:#c0c4cb;margin-bottom:12px;"><b>Шаг 1:</b> Выберите тип дней для редактирования расписания:</div><div class="day-type-tabs">' + DAY_TYPES_ORDER.map(d => '<div class="day-type-tab ' + (currentDayType === d ? 'active' : '') + '" onclick="selectDayType(\'' + d + '\')"><span class="tab-icon">' + DAY_TYPES[d].split(' ')[0] + '</span>' + DAY_TYPES[d].split(' ').slice(1).join(' ') + '</div>').join('') + '</div><div style="font-size:14px;color:#c0c4cb;margin-bottom:12px;margin-top:16px;"><b>Шаг 2:</b> Настройте режимы для: <span style="color:#f1c40f;font-weight:600;">' + DAY_TYPES[currentDayType] + '</span></div><div style="font-size:13px;color:#a0a4ab;margin-bottom:12px;padding:8px 12px;background:rgba(241, 196, 15, 0.1);border-radius:6px;border-left:3px solid #f1c40f;">💡 <b>Циклы для программ</b> задаются в карточке объекта — нажмите на поле <b>«Длительность цикла»</b> выше, чтобы установить отдельные значения для Программ 1, 2 и 3.</div>' + emptyMessage + (filteredSchedule.length > 0 ? '<div style="margin-bottom:8px;"><div style="display:grid;grid-template-columns:1fr 110px 110px 32px;gap:8px;font-size:12px;color:#f1c40f;font-weight:bold;margin-bottom:6px;padding:0 12px;"><span>Режим</span><span>Начало</span><span>Конец</span><span></span></div>' + scheduleRowsHtml + '</div><button class="btn btn-sm" onclick="addModeScheduleItem()" style="margin-top:8px;">➕ Добавить период</button>' : '<button class="btn btn-sm" onclick="addModeScheduleItem()" style="margin-top:8px;">➕ Добавить период для ' + DAY_TYPES[currentDayType] + '</button>') + '<div style="margin-top:16px;padding-top:16px;border-top:2px solid rgba(255,255,255,0.1);"><div style="font-size:14px;color:#c0c4cb;margin-bottom:8px;">📋 Описание режимов:</div><div style="font-size:14px;line-height:1.6;">' + Object.entries(MODE_DESCRIPTIONS).map(([key, desc]) => '<div style="margin-bottom:6px;"><span class="current-mode-badge mode-' + key + '" style="font-size:11px;">' + MODE_NAMES[key] + '</span><span style="color:#c0c4cb;margin-left:8px;">' + desc + '</span></div>').join('') + '</div></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;"><button class="btn" onclick="saveModeSchedule(\'' + o.id + '\')">💾 Сохранить</button><button class="btn btn-cancel" onclick="cancelEdit(\'' + o.id + '\')">Отмена</button></div>';
 }
 function onModeChange(idx, newMode) {
   if (newMode === 'round-the-clock') {
@@ -1784,14 +1644,14 @@ async function saveModeSchedule(id) {
     o.modeSchedule = tempModeSchedule;
     o.workMode = tempModeSchedule[0].mode;
   }
-  await database.ref(`objects/${id}`).update({ modeSchedule: o.modeSchedule, workMode: o.workMode });
+  await database.ref('objects/' + id).update({ modeSchedule: o.modeSchedule, workMode: o.workMode });
   editingPhaseDiagram = false; tempModeSchedule = null; currentDayType = 'all';
   showDetail(id); renderList();
 }
 function cancelEdit(id) { editingPhaseDiagram = false; tempPhaseDiagram = null; tempExecutiveSurvey = null; tempModeSchedule = null; tempEquipment = null; currentDayType = 'all'; showDetail(id); }
-function simulateSwitch(id) { adminAction('Переключение фазы', () => { const o = objects.find(x => x.id === id); if (!o) return; const currentPhase = (o.phase === 'off') ? 'red' : o.phase; const phaseOrder = ['green', 'yellow', 'red']; const currentPhaseIdx = phaseOrder.indexOf(currentPhase); const newPhase = phaseOrder[(currentPhaseIdx + 1) % phaseOrder.length]; const newStatus = getStatusByPhase(newPhase); o.phase = newPhase; o.status = newStatus; database.ref(`objects/${id}`).update({ phase: o.phase, status: o.status }); renderList(); showDetail(id); updateStats(); renderFilterPanel(); }); }
+function simulateSwitch(id) { adminAction('Переключение фазы', () => { const o = objects.find(x => x.id === id); if (!o) return; const currentPhase = (o.phase === 'off') ? 'red' : o.phase; const phaseOrder = ['green', 'yellow', 'red']; const currentPhaseIdx = phaseOrder.indexOf(currentPhase); const newPhase = phaseOrder[(currentPhaseIdx + 1) % phaseOrder.length]; const newStatus = getStatusByPhase(newPhase); o.phase = newPhase; o.status = newStatus; database.ref('objects/' + id).update({ phase: o.phase, status: o.status }); renderList(); showDetail(id); updateStats(); renderFilterPanel(); }); }
 async function deleteAllPdfsForObject(objId) { const o = objects.find(x => x.id === objId); if (!o) return; const types = ['phaseDiagram', 'executiveSurvey', 'signalDiagram']; for (const type of types) { if (o[type] && o[type].pdfFiles) { for (const pdf of o[type].pdfFiles) { if (pdf.url) { try { await storage.refFromURL(pdf.url).delete(); } catch(e) {} } } } } }
-async function deleteObject(id) { adminAction('Удаление объекта', async () => { if (!confirm('⚠️ Удалить объект и все его PDF файлы из облака?\n\nЭто действие нельзя отменить!')) return; const o = objects.find(x => x.id === id); if (o) { await deleteAllPdfsForObject(id); await database.ref(`objects/${id}`).remove(); } currentId = null; detailEl.innerHTML = '<div class="empty">🔍 Введите название объекта в поиск, чтобы найти его</div>'; updateDistrictOptions(); updateStats(); renderList(); renderFilterPanel(); alert('✅ Объект успешно удалён'); }); }
+async function deleteObject(id) { adminAction('Удаление объекта', async () => { if (!confirm('⚠️ Удалить объект и все его PDF файлы из облака?\n\nЭто действие нельзя отменить!')) return; const o = objects.find(x => x.id === id); if (o) { await deleteAllPdfsForObject(id); await database.ref('objects/' + id).remove(); } currentId = null; detailEl.innerHTML = '<div class="empty">🔍 Введите название объекта в поиск, чтобы найти его</div>'; updateDistrictOptions(); updateStats(); renderList(); renderFilterPanel(); alert('✅ Объект успешно удалён'); }); }
 function handleAddObject() { adminAction('Добавление нового объекта', () => { openModal(); }); }
 async function addObject(e) {
   e.preventDefault();
@@ -1806,7 +1666,7 @@ async function addObject(e) {
   const newId = 'U-' + String(Date.now()).slice(-6);
   const statusConfig = STATUS_CONFIG[status] || STATUS_CONFIG.active;
   const newObj = {
-    id: newId, name, address: '', district, type: 'Транспортный', status, cycle, coords,
+    id: newId, name: name, address: '', district: district, type: 'Транспортный', status: status, cycle: cycle, coords: coords,
     inventoryNumber: inventoryNumber || '', passportNumber: passportNumber || '',
     workMode: 'program1', phase: statusConfig.phase,
     modeSchedule: [{mode:'program1',start:'06:00',end:'22:00', dayType:'all', cycle: cycle},{mode:'blinking-yellow',start:'22:00',end:'06:00', dayType:'all', cycle: cycle}],
@@ -1814,7 +1674,7 @@ async function addObject(e) {
     notes: [],
     equipment: getDefaultEquipment()
   };
-  await database.ref(`objects/${newId}`).set(newObj);
+  await database.ref('objects/' + newId).set(newObj);
   updateDistrictOptions(); updateStats(); renderList(); renderFilterPanel();
   closeModal(); showDetail(newId);
 }
