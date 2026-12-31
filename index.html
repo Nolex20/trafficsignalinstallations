@@ -321,13 +321,14 @@ select optgroup option { background: #1a1d23; color: #e4e6eb; font-weight: 400; 
   text-align: center;
 }
 
-/* ✅ ВАРИАНТ A: Маленькие кружки 28×28 с чёрным текстом */
+/* ✅ ВАРИАНТ A: Белый фон + цветной контур */
 .map-circle-marker {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  border: 2px solid #fff;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+  border: 3px solid;
+  background: #fff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -959,7 +960,7 @@ function updateMapLegend() {
   }
 }
 
-// ✅ ВАРИАНТ A: Маленькие кружки 28×28 с чёрным текстом и точным центрированием
+// ✅ ВАРИАНТ A: Белый фон + цветной контур
 function updateMapMarkers() {
   if (!myMap) return;
   objectPlacemarks.forEach(p => myMap.geoObjects.remove(p));
@@ -996,8 +997,9 @@ function updateMapMarkers() {
           else { color = '#e74c3c'; label = 'Отключён'; }
         }
         
+        // ✅ Белый фон + цветной контур
         const CircleLayout = ymaps.templateLayoutFactory.createClass(
-          '<div class="map-circle-marker" style="background: ' + color + ';">{{ properties.iconCaption }}</div>'
+          '<div class="map-circle-marker" style="border-color: ' + color + ';">{{ properties.iconCaption }}</div>'
         );
         
         const p = new ymaps.Placemark(coords, {
