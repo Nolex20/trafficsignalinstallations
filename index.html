@@ -320,6 +320,24 @@ select optgroup option { background: #1a1d23; color: #e4e6eb; font-weight: 400; 
   min-width: 30px;
   text-align: center;
 }
+
+/* ✅ Стили для кастомных меток на карте */
+.map-circle-marker {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  user-select: none;
+}
 </style>
 </head>
 <body>
@@ -900,7 +918,6 @@ function setMapMode(mode) {
 function updateMapStats() {
   const statsContainer = document.getElementById('mapStats');
   let html = '';
-  
   if (currentMapMode === 'asud') {
     const asudCounts = { 'МЗЦ': 0, 'ВОЛС': 0, 'Нет связи': 0 };
     objects.forEach(obj => {
@@ -911,7 +928,6 @@ function updateMapStats() {
       }
       if (asudCounts[asudType] !== undefined) asudCounts[asudType]++;
     });
-    
     html += '<div class="map-stat-item"><span class="map-stat-label"><span class="map-stat-dot" style="background:#3498db"></span>МЗЦ</span><span class="map-stat-value">' + asudCounts['МЗЦ'] + '</span></div>';
     html += '<div class="map-stat-item"><span class="map-stat-label"><span class="map-stat-dot" style="background:#2ecc71"></span>ВОЛС</span><span class="map-stat-value">' + asudCounts['ВОЛС'] + '</span></div>';
     html += '<div class="map-stat-item"><span class="map-stat-label"><span class="map-stat-dot" style="background:#999999"></span>Нет связи</span><span class="map-stat-value">' + asudCounts['Нет связи'] + '</span></div>';
@@ -923,12 +939,10 @@ function updateMapStats() {
       else if (phase === 'yellow') phaseCounts['В разработке']++;
       else if (phase === 'green') phaseCounts['Работает']++;
     });
-    
     html += '<div class="map-stat-item"><span class="map-stat-label"><span class="map-stat-dot" style="background:#e74c3c"></span>Отключён</span><span class="map-stat-value">' + phaseCounts['Отключён'] + '</span></div>';
     html += '<div class="map-stat-item"><span class="map-stat-label"><span class="map-stat-dot" style="background:#f1c40f"></span>В разработке</span><span class="map-stat-value">' + phaseCounts['В разработке'] + '</span></div>';
     html += '<div class="map-stat-item"><span class="map-stat-label"><span class="map-stat-dot" style="background:#2ecc71"></span>Работает</span><span class="map-stat-value">' + phaseCounts['Работает'] + '</span></div>';
   }
-  
   statsContainer.innerHTML = html;
 }
 
@@ -950,7 +964,7 @@ function updateMapLegend() {
   }
 }
 
-// ✅ ОБНОВЛЕННАЯ ФУНКЦИЯ: карта с кружками, номер паспорта внутри
+// ✅ ОБНОВЛЕННАЯ ФУНКЦИЯ: карта с кастомными кружками и номером паспорта внутри
 function updateMapMarkers() {
   if (!myMap) return;
   objectPlacemarks.forEach(p => myMap.geoObjects.remove(p));
@@ -959,7 +973,10 @@ function updateMapMarkers() {
     if (obj.coords) {
       const coords = obj.coords.split(',').map(c => parseFloat(c.trim()));
       if (coords.length === 2 && !isNaN(coords[0]) && !isNaN(coords[1])) {
-        const passportLabel = (obj.passportNumber || obj.id || '').substring(0, 10);
+        // ✅ Обрезаем номер паспорта до короткой версии (только цифры, макс. 5 символов)
+        const passportLabel = (obj.passportNumber || obj.id || '')
+          .replace(/[^\d]/g, '')
+          .substring(0, 5) || obj.id.substring(0, 5);
         
         let color = '#999999';
         let label = '';
@@ -981,6 +998,11 @@ function updateMapMarkers() {
           else { color = '#e74c3c'; label = 'Отключён'; }
         }
         
+        // ✅ Создаём кастомный HTML-макет для кружка с текстом внутри
+        const CircleLayout = ymaps.templateLayoutFactory.createClass(
+          '<div class="map-circle-marker" style="background: ' + color + ';">{{ properties.iconCaption }}</div>'
+        );
+        
         const p = new ymaps.Placemark(coords, {
           hintContent: obj.name + ' | ' + label,
           iconCaption: passportLabel,
@@ -994,10 +1016,12 @@ function updateMapMarkers() {
             '<p style="margin-top:8px;color:#3498db;font-size:13px;">👉 Нажмите на метку для подробной информации</p>' +
             '</div>'
         }, { 
-          preset: 'islands#circleIcon',
-          iconColor: color,
-          iconCaption: passportLabel,
-          iconCaptionMaxWidth: '50'
+          iconLayout: CircleLayout,
+          iconShape: {
+            type: 'Circle',
+            coordinates: [18, 18],
+            radius: 18
+          }
         });
         
         p.events.add('click', function (e) { 
@@ -1013,6 +1037,7 @@ function updateMapMarkers() {
   });
 }
 
+// ✅ Вспомогательная функция для получения типа АСУД объекта
 function getObjAsudType(obj) {
   if (obj.equipment && obj.equipment.asud && obj.equipment.asud.length > 0) {
     const activeAsud = obj.equipment.asud.find(a => a.count > 0);
