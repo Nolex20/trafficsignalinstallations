@@ -321,22 +321,23 @@ select optgroup option { background: #1a1d23; color: #e4e6eb; font-weight: 400; 
   text-align: center;
 }
 
-/* ✅ Стили для кастомных меток на карте */
+/* ✅ ВАРИАНТ A: Маленькие кружки 28×28 с чёрным текстом */
 .map-circle-marker {
-  width: 36px;
-  height: 36px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   border: 2px solid #fff;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.4);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
-  font-size: 11px;
+  color: #000;
+  font-size: 10px;
   font-weight: 700;
   font-family: 'Inter', sans-serif;
   cursor: pointer;
   user-select: none;
+  line-height: 1;
 }
 </style>
 </head>
@@ -424,7 +425,6 @@ select optgroup option { background: #1a1d23; color: #e4e6eb; font-weight: 400; 
       <button class="map-close" onclick="closeMap()">✕</button>
     </div>
     <div id="yandexMap"></div>
-    <!-- ✅ Переключатель режимов и статистика на карте -->
     <div class="map-controls">
       <div class="map-controls-title">Режим отображения</div>
       <div class="map-toggle">
@@ -490,8 +490,6 @@ let pendingAction = null;
 const GRODNO_CENTER = [53.6884, 23.8258];
 const GRODNO_ZOOM = 13;
 let savedMapState = { center: [...GRODNO_CENTER], zoom: GRODNO_ZOOM };
-
-// ✅ Текущий режим отображения карты
 let currentMapMode = 'asud';
 
 function isAdmin() { return localStorage.getItem(ADMIN_TOKEN_KEY) === ADMIN_TOKEN_VALUE; }
@@ -904,7 +902,6 @@ function openMap() {
 }
 function closeMap() { document.getElementById('mapModal').classList.remove('active'); }
 
-// ✅ Переключение режима отображения карты
 function setMapMode(mode) {
   currentMapMode = mode;
   document.getElementById('mapModeAsud').classList.toggle('active', mode === 'asud');
@@ -914,7 +911,6 @@ function setMapMode(mode) {
   updateMapLegend();
 }
 
-// ✅ Обновление статистики на карте
 function updateMapStats() {
   const statsContainer = document.getElementById('mapStats');
   let html = '';
@@ -946,7 +942,6 @@ function updateMapStats() {
   statsContainer.innerHTML = html;
 }
 
-// ✅ Обновление легенды карты
 function updateMapLegend() {
   const legendContainer = document.getElementById('mapLegend');
   if (currentMapMode === 'asud') {
@@ -964,16 +959,19 @@ function updateMapLegend() {
   }
 }
 
-// ✅ ОБНОВЛЕННАЯ ФУНКЦИЯ: карта с кастомными кружками и номером паспорта внутри
+// ✅ ВАРИАНТ A: Маленькие кружки 28×28 с чёрным текстом и точным центрированием
 function updateMapMarkers() {
   if (!myMap) return;
   objectPlacemarks.forEach(p => myMap.geoObjects.remove(p));
   objectPlacemarks = [];
+  
+  const MARKER_SIZE = 28;
+  const HALF = MARKER_SIZE / 2;
+  
   objects.forEach(obj => {
     if (obj.coords) {
       const coords = obj.coords.split(',').map(c => parseFloat(c.trim()));
       if (coords.length === 2 && !isNaN(coords[0]) && !isNaN(coords[1])) {
-        // ✅ Обрезаем номер паспорта до короткой версии (только цифры, макс. 5 символов)
         const passportLabel = (obj.passportNumber || obj.id || '')
           .replace(/[^\d]/g, '')
           .substring(0, 5) || obj.id.substring(0, 5);
@@ -998,7 +996,6 @@ function updateMapMarkers() {
           else { color = '#e74c3c'; label = 'Отключён'; }
         }
         
-        // ✅ Создаём кастомный HTML-макет для кружка с текстом внутри
         const CircleLayout = ymaps.templateLayoutFactory.createClass(
           '<div class="map-circle-marker" style="background: ' + color + ';">{{ properties.iconCaption }}</div>'
         );
@@ -1017,10 +1014,11 @@ function updateMapMarkers() {
             '</div>'
         }, { 
           iconLayout: CircleLayout,
+          iconOffset: [-HALF, -HALF],
           iconShape: {
             type: 'Circle',
-            coordinates: [18, 18],
-            radius: 18
+            coordinates: [HALF, HALF],
+            radius: HALF
           }
         });
         
@@ -1037,7 +1035,6 @@ function updateMapMarkers() {
   });
 }
 
-// ✅ Вспомогательная функция для получения типа АСУД объекта
 function getObjAsudType(obj) {
   if (obj.equipment && obj.equipment.asud && obj.equipment.asud.length > 0) {
     const activeAsud = obj.equipment.asud.find(a => a.count > 0);
